@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Пиксельный гриль</title>
+<meta name="claude:search" content="Спокойная пиксельная головоломка про сортировку шампуров, в стиле 16-битных приставок. Игрок собирает по три одинаковых шампура на гриле и кормит кота, капибару и зайца. Десять уровней, без таймера, с отменой хода и подсказкой. Жанр: сортировка, три в ряд.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/*FONT*/
+:root{color-scheme:light;--ink:#3a3150;--u:50px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100dvh;color:var(--ink);font:14px/1.6 Px,monospace;overflow-x:clip;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+background:#c9e6d8 linear-gradient(#b7dacb 2px,#0000 2px) 0 0/32px 32px}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,#b7dacb 2px,#0000 2px) 0 0/32px 32px}
+main{max-width:520px;margin:auto;padding:12px 14px 16px;display:flex;flex-direction:column;gap:12px;min-height:100dvh}
+button{font:inherit;color:inherit;cursor:pointer;border:0;padding:0;background:none}
+button:focus-visible{outline:4px solid #e0567a;outline-offset:2px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:17px;line-height:1.3;margin:0;font-weight:400}
+.b,dialog button{min-height:44px;padding:6px 12px;background:#fff6e0;box-shadow:0 -4px 0 -0px var(--ink),0 4px 0 var(--ink),-4px 0 0 var(--ink),4px 0 0 var(--ink),inset 0 -4px 0 #ecd2a0;margin:4px}
+.b:active{transform:translateY(2px)}.b:disabled{opacity:.45;cursor:default}
+#guests{display:flex;justify-content:space-around;align-items:flex-end;height:96px;border-bottom:14px solid #c98d5b;box-shadow:0 4px 0 #8a5a3c,inset 0 -4px 0 #e6b27c;position:relative}
+#guests canvas{width:80px;height:70px;image-rendering:pixelated}
+#guests .hop{animation:hop .5s steps(6) 2}
+@keyframes hop{50%{transform:translateY(-14px)}}
+#say{text-align:center;font-size:13px;min-height:21px;margin:4px 0 0}
+#bar{height:14px;background:#fff6e0;box-shadow:0 0 0 4px var(--ink)}#bar i{display:block;height:100%;width:0;background:#f08a5d;box-shadow:inset 0 -4px 0 #d86c4a;transition:width .3s steps(5)}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px;padding:4px;flex:1;align-content:center}
+.grill{background:#4d5b7c;padding:6px;box-shadow:0 -4px 0 #4d5b7c,0 4px 0 #36415c,-4px 0 0 #4d5b7c,4px 0 0 #4d5b7c}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);background:repeating-linear-gradient(90deg,#e4ecee 0 10px,#cbd8dd 10px 14px);box-shadow:inset 0 4px 0 #b3c3cb,inset 0 -4px 0 #ffc48a}
+.s{height:calc(var(--u)*2.15);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
+.s.k:before{content:"";position:absolute;top:2px;bottom:2px;width:6px;background:#e9bd7b;box-shadow:inset -2px 0 #b9834c}
+.s img{width:var(--u);height:var(--u);image-rendering:pixelated;position:relative;margin:calc(var(--u)*-.03) 0;pointer-events:none;max-width:none}
+.s.on{animation:bob .6s steps(3) infinite alternate}
+.s.on img{filter:drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff)}
+@keyframes bob{from{transform:translateY(-3px)}to{transform:translateY(-8px)}}
+.pick .s:not(.k):after,.s.tip:after{content:"";position:absolute;inset:14% 8%;border:4px dashed #5d9c86}
+.s.tip:after{border-color:#e0567a}
+.s.yum{animation:yum .42s steps(6) forwards}
+@keyframes yum{40%{transform:scale(1.15)}100%{transform:translateY(-40px) scale(.2);opacity:0}}
+.next{display:flex;justify-content:center;gap:4px;height:26px;align-items:end}
+.next img{width:22px;height:22px;image-rendering:pixelated;opacity:.85}.next b{color:#fff;font-size:13px;font-weight:400;margin-left:4px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:clamp(11px,3.1vw,13px)}nav .b{padding:6px 0;margin:4px}#pickLv{white-space:nowrap;flex:none}
+.heart{position:fixed;z-index:9;pointer-events:none;width:24px;height:24px}
+footer{font:13px/1.5 system-ui,sans-serif;text-align:center}footer a{color:inherit}
+dialog{border:0;padding:22px;max-width:min(400px,90vw);color:var(--ink);background:#fff6e0;box-shadow:0 0 0 4px var(--ink),0 0 0 8px #f0b27a,0 0 0 12px var(--ink);text-align:center}
+dialog::backdrop{background:#3a315099}dialog h2{font-size:18px;font-weight:400;line-height:1.4;margin:0 0 10px}dialog p{margin:0 0 14px}
+dialog button{background:#ffd98a}#lv{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px}#lv button{padding:0}#lv .done{background:#a8dcb5}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+</style></head><body>
+<main>
+<header><h1>Пиксельный гриль</h1><button class="b" id="pickLv" aria-label="Выбрать уровень"></button></header>
+<div><div id="guests"></div><p id="say" aria-live="polite"></p></div>
+<div id="bar"><i></i></div>
+<div id="grid"></div>
+<nav><button class="b" id="undo">Назад</button><button class="b" id="hint">Совет</button><button class="b" id="extra">+Гриль</button><button class="b" id="mute">Звук</button></nav>
+<footer>Продукты: <a href="https://github.com/frangeris/pixelfood">pixelfood</a>, frangeris, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></footer>
+</main>
+<dialog id="dlg"></dialog>
+<script>
+{
+/*ENGINE*/
+const LEVELS=/*LEVELS*/;
+const ART=/*ART*/;
+const NAMES=['помидор','креветка','гриб','перец','брокколи','колбаска','баклажан','сыр','кукуруза','лук','ананас','лосось'];
+const $=id=>document.getElementById(id);
+let save={lv:0,done:[],mute:false};
+try{Object.assign(save,JSON.parse(localStorage.getItem('pixel-grill')||'{}'))}catch(e){}
+const store=()=>{try{localStorage.setItem('pixel-grill',JSON.stringify(save))}catch(e){}};
+let lv=0,s=[],hist=[],sel=null,tip=null,busy=false,extra=false;
+const left=()=>s.flat(2).filter(Boolean).length/3;
+
+// Гости: левая половина рисунка, правая зеркальная. E глаз, H блик.
+const G=[
+{c:{O:'#f6a94a',P:'#ff9aa2',K:'#3a3150',N:'#e0567a',L:'#ffd79a'},r:['.KK.....','KOOK....','KOPOKKKK','KOPOOOLL','KOOOOOLL','KOOHEOOO','KOOEEOOO','KOOEEOOO','KPPOOOLN','KPOOOKLK','KOOOOOKL','.KOOOOLL','..KKKKKK','........']},
+{c:{O:'#b98058',P:'#f29c8e',K:'#3a3150',D:'#8f5d42',N:'#3a3150'},r:['.KK.....','KDDK....','KDOOKKKK','.KOOOOOO','.KOOOOOO','KOOHEOOO','KOOEEDDD','KOOEEDDD','KPPODDND','KPPODDDD','KOOODDDK','KOOOODDD','.KKOOOOO','...KKKKK']},
+{c:{O:'#fffaf0',P:'#ffb3c1',K:'#3a3150',N:'#e0567a'},r:['..KKK...','.KOOOK..','.KOPOK..','.KOPOK..','.KOPOKKK','KOOOOOOO','KOOHEOOO','KOOEEOOO','KOOEEOOO','KPPOOOON','KPPOOKOK','KOOOOOKO','.KOOOOOO','..KKKKKK']}];
+function paint(cv,g,shut){const x=cv.getContext('2d');x.clearRect(0,0,16,14);
+ g.r.forEach((row,j)=>[...row].forEach((ch,i)=>{if(ch==='.')return;
+  let col=g.c[ch];if(ch==='E'||ch==='H'){const low=g.r[j+1][i]!=='E';col=shut?(low?'#3a3150':g.c.O):ch==='H'?'#fff':'#3a3150'}
+  x.fillStyle=col;x.fillRect(i,j,1,1);x.fillStyle=ch==='H'&&!shut?'#3a3150':col;x.fillRect(15-i,j,1,1);
+  }));
+ if(!shut)g.r.forEach((row,j)=>{if(row.includes('H')){x.fillStyle='#fff';x.fillRect(11,j,1,1)}})}
+$('guests').innerHTML=G.map(()=>'<canvas width="16" height="14" aria-hidden="true"></canvas>').join('');
+const cvs=[...$('guests').children];cvs.forEach((c,i)=>paint(c,G[i]));
+setInterval(()=>{const i=Math.floor(Math.random()*3);paint(cvs[i],G[i],1);setTimeout(()=>paint(cvs[i],G[i]),160)},1700);
+
+let ac;
+function beep(notes,type='square'){if(save.mute)return;try{ac=ac||new AudioContext();ac.resume();notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.08;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.04,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.13)})}catch(e){}}
+
+function size(){const rows=Math.ceil(s.length/2),w=(Math.min(innerWidth,520)-28-24-24)/6,h=(innerHeight-370)/rows;
+ document.documentElement.style.setProperty('--u',Math.max(34,Math.min(w,(h-56)/2.15,56))+'px')}
+function draw(){size();const g=$('grid');g.className=sel?'pick':'';
+ g.innerHTML=s.map((x,a)=>`<div class="grill"><div class="slots">${x[0].map((k,i)=>`<button class="s${k?' k':''}${sel&&sel[0]===a&&sel[1]===i?' on':''}${tip&&(tip[0]===a&&tip[1]===i||tip[2]===a&&tip[3]===i)?' tip':''}" data-a="${a}" data-i="${i}" aria-label="Гриль ${a+1}, ${k?NAMES[k-1]:'пусто'}">${k?`<img src="${ART[k-1]}" alt=""><img src="${ART[k-1]}" alt="">`:''}</button>`).join('')}</div><div class="next">${x[1]?x[1].map(k=>k?`<img src="${ART[k-1]}" alt="дальше ${NAMES[k-1]}">`:'').join('')+(x.length>2?`<b>+${x.length-2}</b>`:''):''}</div></div>`).join('');
+ const total=LEVELS[lv].flat(2).filter(Boolean).length/3;
+ $('bar').firstChild.style.width=(total-left())/total*100+'%';
+ $('pickLv').textContent='Ур. '+(lv+1);$('undo').disabled=!hist.length;$('extra').disabled=extra;
+ $('mute').textContent=save.mute?'Без зв.':'Звук'}
+const slot=(a,i)=>$('grid').querySelector(`[data-a="${a}"][data-i="${i}"]`);
+const say=t=>$('say').textContent=t;
+function hearts(r){for(let i=0;i<5;i++){const e=document.createElement('div');e.className='heart';
+ e.innerHTML='<svg viewBox="0 0 7 6" shape-rendering="crispEdges" fill="#e0567a"><path d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z"/></svg>';
+ e.style.left=r.left+r.width*(i+.3)/5+'px';e.style.top=r.top+r.height/3+'px';document.body.append(e);
+ e.animate([{transform:'none',opacity:1},{transform:`translate(${(i-2)*12}px,-80px)`,opacity:0}],{duration:800,delay:i*50,fill:'both'}).onfinish=()=>e.remove()}}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function doMove(a,i,b,j){busy=true;const from=slot(a,i).getBoundingClientRect();
+ hist.push({s:clone(s),extra});move(s,a,i,b,j);sel=tip=null;draw();const el=slot(b,j),to=el.getBoundingClientRect();
+ el.style.zIndex=5;beep([330,440]);
+ await el.animate([{transform:`translate(${from.left-to.left}px,${from.top-to.top}px)`},{transform:'none'}],{duration:190,easing:'ease-out'}).finished.catch(()=>{});
+ if(triple(s[b][0])){[0,1,2].forEach(n=>slot(b,n).classList.add('yum'));hearts(slot(b,1).getBoundingClientRect());beep([523,659,784,1047]);
+  const w=Math.floor(Math.random()*3);cvs[w].classList.remove('hop');void cvs[w].offsetWidth;cvs[w].classList.add('hop');paint(cvs[w],G[w],1);
+  say(pick(['Ням!','Вкуснятина!','Ещё!','Мур!','Обожаю!']));await wait(430)}
+ settle(s);draw();busy=false;
+ if(won(s)){save.done[lv]=1;store();beep([523,659,784,1047,1319],'triangle');await wait(350);
+  const last=lv===LEVELS.length-1;show(`<h2>Все сыты!</h2><p>Уровень ${lv+1} пройден</p><button data-go="${last?0:lv+1}">${last?'Сначала':'Дальше'}</button>`)}
+ else if(stuck(s)){beep([300,220]);show(`<h2>Гриль забит</h2><p>Верните ход или начните уровень снова</p><button data-do="undo">Назад</button><button data-go="${lv}">Заново</button>`)}}
+function show(h){$('dlg').innerHTML=h;if(!$('dlg').open)$('dlg').showModal()}
+function undo(){const h=hist.pop();if(h){s=h.s;extra=h.extra;sel=tip=null;draw();beep([300])}}
+function start(n){lv=n;s=clone(LEVELS[n]);hist=[];sel=tip=null;extra=false;busy=false;save.lv=n;store();draw();say(n?'Мы голодные!':'Соберите 3 одинаковых')}
+$('grid').onclick=e=>{const el=e.target.closest('.s');if(!el||busy)return;const a=+el.dataset.a,i=+el.dataset.i,k=s[a][0][i];
+ if(sel){const[c,d]=sel,hole=s[a][0].indexOf(0);
+  if(c===a&&d===i){sel=null;return draw()}
+  if(!k&&c!==a)return doMove(c,d,a,i);
+  if(k&&c!==a&&hole>=0&&k===s[c][0][d])return doMove(c,d,a,hole)}
+ if(k){sel=[a,i];tip=null;beep([520]);draw()}};
+$('undo').onclick=()=>{if(!busy)undo()};
+$('hint').onclick=()=>{if(busy)return;const r=solve(s,400);sel=null;if(r){tip=r[0];say('Переложите сюда')}else say('Лучше вернуть ход');draw()};
+$('extra').onclick=()=>{if(busy||extra)return;hist.push({s:clone(s),extra});extra=true;s.push([[0,0,0]]);draw();say('Есть место!')};
+$('mute').onclick=()=>{save.mute=!save.mute;store();draw();beep([440])};
+$('pickLv').onclick=()=>show(`<h2>Уровни</h2><div id="lv">${LEVELS.map((_,i)=>`<button data-go="${i}" class="${save.done[i]?'done':''}">${i+1}</button>`).join('')}</div><button data-go="${lv}">Заново</button><button data-do="x">Закрыть</button>`);
+$('dlg').onclick=e=>{const d=e.target.dataset;if(d.go===undefined&&!d.do)return;$('dlg').close();if(d.do==='undo')undo();if(d.go!==undefined)start(+d.go)};
+addEventListener('resize',size);
+const hot=window.claude?.hot;hot?.snapshot(()=>({lv,s,hist,extra}));
+const boot=d=>{start(Math.min(save.lv|0,LEVELS.length-1));if(d&&d.s&&LEVELS[d.lv]){lv=d.lv;s=d.s;hist=d.hist||[];extra=!!d.extra;draw()}};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>
