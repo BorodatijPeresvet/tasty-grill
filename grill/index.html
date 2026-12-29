@@ -188,7 +188,7 @@ function solve(s, tries) {
 }
 
 // ---------- Журнал для проверки игры: касания, ходы, расклады, окошки, ошибки. С аккаунтом уходят владельцу игры, без аккаунта копятся на устройстве, и их можно отправить кнопкой.
-const LOG={v:'2026-12-29T23:14',sid:'',part:0,ev:[],size:0,dirty:false,send:null,ok:null,t0:Date.now()};
+const LOG={v:'2026-12-29T23:23',sid:'',part:0,ev:[],size:0,dirty:false,send:null,ok:null,t0:Date.now()};
 {const d=new Date(),z=n=>String(n).padStart(2,'0');LOG.sid=`${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`}
 const logDoc=()=>({sid:LOG.sid,part:LOG.part,v:LOG.v,scr:`${innerWidth}x${innerHeight}@${devicePixelRatio}`,ua:navigator.userAgent.slice(0,160),ev:LOG.ev.join('\n')});
 const ARCH='tasty-grill-logs',same=a=>b=>a.sid===b.sid&&a.part===b.part;
@@ -240,7 +240,13 @@ function daily(){const d=today();if(daily.d!==d){LEVELS[DAILY]=makeDaily(d);dail
 function draw(){size();const g=$('grid');g.className=mode?'sp':sel?'pick':'';
  g.innerHTML=s.map((x,a)=>`<div class="v"><div class="slots">${x[0].map((k,i)=>`<button class="s${k?' k':''}${sel&&sel[0]===a&&sel[1]===i?' on':''}${tip&&(tip[0]===a&&tip[1]===i||tip[2]===a&&tip[3]===i)?' tip':''}" data-a="${a}" data-i="${i}" aria-label="Гриль ${a+1}, ${k?NAMES[k-1]:'свободно'}">${k?`<i style="${bg(k)}"></i><i style="${bg(k)}"></i>`:''}</button>`).join('')}</div><div class="next">${x[1]?`<span class="tray${sel&&sel[0]===a&&x[0].filter(Boolean).length===1?" soon":""}"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M6 1l5 6H8v6H4V7H1Z"/></svg>`+x[1].map(k=>k?`<i style="${bg(k)}"></i>`:'').join('')+(x.length>2?`<b>+${x.length-2}</b>`:'')+'</span>':''}</div></div>`).join('');
  const all=LEVELS[lv].flat(2).filter(Boolean).length;$('bar').firstChild.style.width=(1-s.flat(2).filter(Boolean).length/all)*100+'%';
- $('pickLv').querySelector('small').textContent=lv===DAILY?'Сегодня':'Уровень '+(lv+1);$('undo').disabled=!hist.length;$('extra').disabled=extra||lv===DAILY;sound();meters();trace()}
+ $('pickLv').querySelector('small').textContent=lv===DAILY?'Сегодня':'Уровень '+(lv+1);$('undo').disabled=!hist.length;$('extra').disabled=extra||lv===DAILY;sound();meters();trace();keepGame()}
+// Начатая партия хранится на устройстве. Если игру закрыли посреди анимации, сохраняется уже собранный расклад
+const GAME='tasty-grill-game';
+function keepGame(){const key=[lv,enc(s),hist.length,extra,got,JSON.stringify(order)].join();if(key===keepGame.k)return;keepGame.k=key;try{const c=clone(s);settle(c);if(won(c)||!hist.length)return localStorage.removeItem(GAME);
+ localStorage.setItem(GAME,JSON.stringify({lv,day:lv===DAILY?daily.d:'',from:enc(LEVELS[lv]),s:c,hist:hist.slice(-150),extra,order,gap,got,news,seats,last3}))}catch(_){}}
+function savedGame(){try{const d=JSON.parse(localStorage.getItem(GAME)||'null');if(!d||!Array.isArray(d.s)||!Array.isArray(d.hist)||!d.hist.length)return;if(d.lv===DAILY){if(d.day!==today())return;daily()}
+ if(!LEVELS[d.lv]||enc(LEVELS[d.lv])!==d.from)return;const left=d.s.flat(2);d.order=(d.order||[]).map(o=>o&&left.includes(o.k)?o:null);return d}catch(_){}}
 // Записывает расклад после каждого изменения и сам замечает вылезшие за экран элементы
 const enc=s=>s.map(g=>g.map(l=>l.join('.')).join('|')).join(' ');
 const rect=e=>{const r=e.getBoundingClientRect();return[r.left,r.top,r.width,r.height].map(Math.round).join(',')};
@@ -308,7 +314,7 @@ async function after(me){const was=s.map(g=>g.length),trip=after.fed;after.fed=f
  const up=s.map((g,a)=>g.length<was[a]?a:-1).filter(a=>a>=0);
  if(up.length){log('новый ряд',{на:up.map(a=>a+1).join(',')});if(!trip)say('Выехал следующий ряд!');chime([440,554]);await Promise.all(up.flatMap(a=>[0,1,2].map(i=>{const e=slot(a,i);return s[a][0][i]?e.animate([{transform:`translate(${(1-i)*45}%,95%) scale(.35)`,opacity:.5},{transform:'translateY(-8%) scale(1.08)',opacity:1,offset:.7},{transform:'none'}],{duration:480,delay:i*70,easing:'ease-out',fill:'backwards'}).finished.catch(()=>{}):0})));if(me!==run)return}
  busy=false;
- if(won(s)){const day=lv===DAILY,m=hist.length;if(day){if(save.day!==daily.d||!save.best||m<save.best){save.day=daily.d;save.best=m}share()}else save.done[lv]=1;home(false);const gifts=news.map(n=>`<p>${n}</p>`).join('');news=[];store(1);chime([523,659,784,1047,1319]);cats.forEach(c=>{c.classList.add('joy');setTimeout(()=>c.classList.remove('joy'),950)});await wait(700);if(me!==run)return;
+ if(won(s)){const day=lv===DAILY,m=hist.length;if(day){if(save.day!==daily.d||!save.best||m<save.best){save.day=daily.d;save.best=m}share()}else{save.done[lv]=1;save.lv=Math.min(lv+1,DAILY-1)}home(false);const gifts=news.map(n=>`<p>${n}</p>`).join('');news=[];store(1);chime([523,659,784,1047,1319]);cats.forEach(c=>{c.classList.add('joy');setTimeout(()=>c.classList.remove('joy'),950)});await wait(700);if(me!==run)return;
   if(day){show(`<h2>Уровень дня пройден!</h2><p>Ходов: ${m}${save.best<m?`, лучший результат: ${save.best}`:''}</p>${gifts}<ol id="dr"></ol><button class="go" data-go="${save.lv}">К уровням</button><div class="ibs">${ib('again','Ещё раз',`data-go="${DAILY}"`)}${ib('pals','Друзья','data-do="pals"')}</div>`,'wide');return results()}
   const end=lv===DAILY-1;show(`<div class="pic">${last3.map(f=>`<i style="background-image:var(--g${f})"></i>`).join('')}</div><h2>Все сыты!</h2><p>Уровень ${lv+1} пройден${got?`<br>Выполнено заказов: ${got}`:''}</p>${gifts}<button class="go" data-go="${end?0:lv+1}">${end?'Играть сначала':'Следующий уровень'}</button><div class="ibs">${ib('again','Заново',`data-go="${lv}"`)}${ib('pals','Друзья','data-do="pals"')}${ib('levels','Уровни','data-do="levels"')}</div>`,'wide')}
  else if(stuck(s)){home(false);say('Ой, места не осталось!');chime([392,330]);busy=true;await wait(1100);if(me!==run)return;busy=false;show(`<h2>Нет места</h2><p>Вернёмся туда, где ещё можно пройти?</p><div class="ibs">${ib('undo','Вернуть','data-do="undo"')}${extra||lv===DAILY?'':ib('more','Ещё гриль','data-do="more"')}${save.spice&&lv!==DAILY?ib('spice','Приправа','data-do="spice"'):''}${save.spice&&!extra&&lv!==DAILY?'':ib('again','Заново',`data-go="${lv}"`)}</div>`,'top')}
@@ -366,13 +372,14 @@ const how=()=>show(`<h2>Как играть</h2><div id="how" tabindex="0"><div>
 <div><i style="background-image:var(--cat2)"></i><span><b>Выполняйте заказы.</b> Над гостем видно, чего он хочет. За заказ дают сердечко, и гость становится другом.</span></div>
 <div>${$('spice').firstChild.outerHTML}<span><b>Берегите приправу.</b> 5 сердечек дают одну. Нажмите на неё, потом на продукт: сразу соберётся тройка.</span></div>
 <div><i style="background-image:var(--b_undo)"></i><span><b>Нет места?</b> Отмените ход, возьмите подсказку или поставьте ещё один гриль. Времени сколько угодно.</span></div></div><button data-do="x">Понятно</button>`,'wide');
-$('menu').onclick=e=>{const m=e.target.closest('button')?.dataset.m;if(!m)return;if(m==='play')return won(s)?start(lv===DAILY?save.lv:Math.min(lv+1,DAILY-1)):home(false);if(m==='again')return start(lv);if(m==='levels'){levels();return seek()}if(m==='day')return dayInfo();if(m==='pals')return pals();if(m==='how')return how();if(m==='bug')return problem();$('mute').click();home(true)};
+$('menu').onclick=e=>{const m=e.target.closest('button')?.dataset.m;if(!m)return;if(m==='play')return won(s)?start(lv===DAILY?save.lv:Math.min(lv+1,DAILY-1)):(home(false),!busy&&stuck(s)?after(run):0);if(m==='again')return start(lv);if(m==='levels'){levels();return seek()}if(m==='day')return dayInfo();if(m==='pals')return pals();if(m==='how')return how();if(m==='bug')return problem();$('mute').click();home(true)};
 $('pickLv').onclick=()=>home(true);
 const seek=()=>$('lv').querySelector('.now')?.scrollIntoView({block:'center'});
 $('dlg').onclick=e=>{const q=e.target.closest('button');if(!q)return;const d=q.dataset;if(d.do==='levels'){levels();return seek()}if(d.do==='pals')return pals();if(d.do==='bug')return problem();if(d.do==='copy')return copyLog();if(d.do==='day')return dayInfo();if(d.mood!==undefined){save.mood=+d.mood;store(1);look();return pals()}if(d.go===undefined&&!d.do)return;$('dlg').close();if(d.do==='x'&&won(s)&&!isHome())return start(lv===DAILY?save.lv:Math.min(lv+1,DAILY-1));if(d.do==='undo')rewind();if(d.do==='more')more();if(d.do==='spice')setSpice(true);if(d.go!==undefined)start(+d.go)};
 addEventListener('resize',size);
 const hot=window.claude?.hot;hot?.snapshot(()=>({lv,s,hist,extra,order,gap,got,news,seats}));
-const boot=d=>{start(Math.min(save.lv|0,DAILY-1));if(d&&d.lv===DAILY)daily();if(d&&d.s&&LEVELS[d.lv]){lv=d.lv;s=d.s;hist=d.hist||[];extra=!!d.extra;order=Array.isArray(d.order)?d.order:[];gap=Array.isArray(d.gap)?d.gap:[0,0,0];got=d.got|0;news=d.news||[];if(d.seats)seats=d.seats;look();draw()}else home(true)};
+const boot=d=>{const hot=!!(d&&d.s&&LEVELS[d.lv]),g=hot?d:savedGame();start(Math.min(save.lv|0,DAILY-1));if(g&&g.lv===DAILY)daily();
+ if(g){lv=g.lv;s=g.s;hist=g.hist||[];extra=!!g.extra;order=Array.isArray(g.order)?g.order:[];gap=Array.isArray(g.gap)?g.gap:[0,0,0];got=g.got|0;news=g.news||[];last3=g.last3||[];if(g.seats)seats=g.seats;if(!hot){log('продолжение',{lv:lv+1,n:hist.length});newOrder();say('')}look();draw()}if(!hot)home(true)};
 hot?.ready?hot.ready(boot):boot(hot?.data);
 // Сохранение в аккаунт: прогресс личный, результат уровня дня виден тем, у кого есть доступ
 (async()=>{try{const[db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);if(!db||!user)return;const id=await user.id();if(!id)return log('облако',{m:'нет id'});
