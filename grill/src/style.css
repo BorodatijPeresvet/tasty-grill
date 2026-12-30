@@ -1727,7 +1727,9 @@ dialog #wh button {
 dialog :is(#wh, #pv) .now {
   box-shadow: inset 0 0 0 2.5px var(--red);
 }
-#pn {
+#pn,
+#dn,
+#cwt {
   display: block;
   width: 100%;
   margin: 0 0 12px;
@@ -2614,14 +2616,14 @@ dialog .gf {
   background: none;
   box-shadow: none;
   border-radius: 0;
-  animation: hop 1.5s ease-in-out infinite;
+  animation: nod 1.5s ease-in-out infinite;
 }
 .gf svg {
   display: block;
   width: 100%;
   filter: drop-shadow(0 4px 3px #5a3a2060);
 }
-@keyframes hop {
+@keyframes nod {
   0%,
   60%,
   100% {
@@ -3380,7 +3382,7 @@ dialog #md button {
   background: linear-gradient(#fff6dc, #ffe6b3);
 }
 #lv {
-  max-height: min(42vh, calc(96dvh - 385px));
+  max-height: min(42vh, calc(96dvh - 432px));
 }
 .s .sur,
 .sur {
@@ -3681,4 +3683,282 @@ dialog textarea {
   background: #2a2560;
   opacity: 0.24;
   pointer-events: none;
+}
+/* Небо, погода */
+#sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+#sky.night {
+  background: linear-gradient(#1c2358b8, #2f2a6640 80%);
+}
+#sky.dusk {
+  background: linear-gradient(#5a3f8a70, #ff9a6a38 80%);
+}
+#sky.dawn {
+  background: linear-gradient(#ffd9a860, #fff0 80%);
+}
+#sky u {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff6cf;
+  box-shadow: 0 0 6px 1px #fff3b0;
+  animation: glow 1.8s ease-in-out infinite alternate;
+}
+#sky svg {
+  position: absolute;
+  left: 46%;
+  top: 27%;
+  width: 13%;
+  filter: drop-shadow(0 0 12px #fff0b0);
+}
+.bow {
+  position: absolute;
+  left: 4%;
+  width: 92%;
+  bottom: 50%;
+  aspect-ratio: 2;
+  border-radius: 999px 999px 0 0;
+  opacity: 0.6;
+  mask: linear-gradient(#000 45%, #0000);
+  -webkit-mask: linear-gradient(#000 45%, #0000);
+  background: radial-gradient(
+    farthest-side at 50% 100%,
+    #0000 78%,
+    #b498e4 80%,
+    #7fb8ea 84%,
+    #8fd39a 88%,
+    #f7e271 92%,
+    #f7b261 95%,
+    #f27979 98%,
+    #0000
+  );
+}
+#wx {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+#wx u {
+  position: absolute;
+  top: -8%;
+}
+#wx.rain {
+  background: #6f8fb030;
+}
+#wx.rain u {
+  width: 2.5px;
+  height: 26px;
+  border-radius: 2px;
+  background: linear-gradient(#d9ecfa00, #e6f4ffd9);
+  animation: drip 0.95s linear infinite;
+}
+@keyframes drip {
+  to {
+    transform: translate(-26px, 112vh);
+  }
+}
+#wx.leaf u {
+  width: 17px;
+  height: 14px;
+  border-radius: 90% 10% 80% 15%;
+  background: linear-gradient(135deg, #ffc25a, #e8793a);
+  animation: petal 9s linear infinite;
+}
+#skp,
+.chs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+#skp {
+  position: absolute;
+  z-index: 4;
+  top: calc(100% + 6px);
+  left: 62px;
+  right: 8px;
+  flex-wrap: wrap;
+}
+#skp[hidden] {
+  display: none;
+}
+dialog #skp button,
+dialog .chs button {
+  flex: none;
+  min-height: 38px;
+  margin: 0;
+  padding: 3px 12px;
+  font-size: 15px;
+}
+dialog #skp .now,
+dialog .chs .now {
+  background: #ffd9b0;
+  box-shadow: inset 0 0 0 2px var(--red);
+}
+.chs {
+  margin: 0 0 7px;
+  padding: 2px;
+}
+.card2 #ph {
+  max-height: min(38dvh, 380px);
+}
+.card2 input {
+  margin: 2px 0 6px;
+}
+.card2 #pt:empty {
+  display: none;
+}
+/* Накорми друга */
+#fdg {
+  position: relative;
+  width: min(190px, 27dvh);
+  margin: 0 auto;
+}
+#fdg .cat {
+  position: relative;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  left: 0;
+}
+#fdg .cat > i {
+  position: absolute;
+  inset: 0;
+  opacity: 1;
+  background: 50% 100%/100% no-repeat;
+}
+dialog #fdb {
+  position: absolute;
+  left: 86%;
+  top: -4px;
+  width: min(88px, 13dvh);
+  height: min(88px, 13dvh);
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: #fff;
+}
+#fdb i {
+  display: block;
+  width: 78%;
+  height: 78%;
+  margin: auto;
+  background: center/contain no-repeat;
+}
+#fdt {
+  min-height: 1.3em;
+  margin: 6px 0;
+  font-size: 21px;
+  font-weight: 700;
+}
+#fdl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+  margin: 0 0 8px;
+}
+#fdl.n4 {
+  grid-template-columns: 1fr 1fr;
+  max-width: 230px;
+  margin: 0 auto 8px;
+}
+dialog #fdl button {
+  height: clamp(66px, 14dvh, 112px);
+  min-height: 0;
+  margin: 0;
+  padding: 4px;
+  border-radius: 22px;
+  touch-action: none;
+}
+dialog #fdl .mv {
+  z-index: 9;
+  position: relative;
+}
+#fdl i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: center/contain no-repeat;
+  pointer-events: none;
+}
+#fdl .hnt {
+  animation: nod 1.2s ease-in-out infinite;
+  background: #ffe6b3;
+}
+#fdp svg {
+  width: 26px;
+  margin: 0 2px;
+  fill: #f0dcc8;
+}
+#fdp .f {
+  fill: #f47f7f;
+}
+.due {
+  padding: 7px 12px;
+  border-radius: 16px;
+  background: #ffeccb;
+}
+#rcp {
+  padding-bottom: 14px;
+  mask: linear-gradient(#000 calc(100% - 22px), #0000);
+  -webkit-mask: linear-gradient(#000 calc(100% - 22px), #0000);
+  max-height: calc(96dvh - 385px);
+  overflow-y: auto;
+  text-align: left;
+  font-size: 16px;
+}
+#rcp ol {
+  margin: 6px 0;
+  padding-left: 22px;
+}
+#rcp li {
+  margin-bottom: 5px;
+}
+#rcp p {
+  margin: 0 0 5px;
+}
+dialog #skb {
+  position: absolute;
+  z-index: 4;
+  top: calc(100% + 6px);
+  left: 12px;
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  margin: 0;
+  padding: 6px;
+  border-radius: 50%;
+}
+#skb svg {
+  display: block;
+  width: 100%;
+}
+.dish.rc {
+  width: 118px;
+  height: 118px;
+  margin-bottom: 4px;
+}
+.ibs + .lk {
+  margin-top: 12px;
+}
+@media (max-height: 600px) {
+  .feed h2 {
+    font-size: 28px;
+    margin: 0;
+  }
+  #fdt {
+    margin: 2px 0;
+    font-size: 18px;
+  }
+  dialog.feed > button {
+    margin-bottom: 0;
+  }
 }

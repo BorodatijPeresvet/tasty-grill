@@ -228,7 +228,7 @@ async function after(me, t0 = 0, mv, quiet) {
     } else {
       save.done[lv] = 1;
       save.st[lv] = Math.max(save.st[lv] || 0, st);
-      save.lv = nextOf(lv);
+      if (!duel) save.lv = nextOf(lv);
       if (st > 2) step('st');
     }
     if (!day) step('lv');
@@ -256,11 +256,15 @@ async function after(me, t0 = 0, mv, quiet) {
       );
       return results();
     }
-    const nx = nextOf(lv),
-      end = nx === lv,
-      fs = fest(lv);
+    const nx = onward(),
+      end = nx === lv && !duel,
+      zen = kid || (save.calm && !duel),
+      dt = duel ? duelText(m) : '';
+    dared = kid ? null : [lv, m];
+    if (duel && m < duel.m) salute();
+    const fs = fest(lv);
     show(
-      `${fs ? `<div id="fr">${party()}</div>` : `<div class="pic">${last3.map(f => `<i style="background-image:var(--g${f})"></i>`).join('')}</div>`}<h2>${kid ? 'Молодец!' : fs ? 'С праздником!' : 'Все сыты!'}</h2>${fs ? `<p>Глава «${CHAP[(lv / 25) | 0]}» пройдена, все сыты!</p>` : ''}${kid ? '' : `<div class="st" role="img" aria-label="Звёзд: ${st} из 3">${stars(st)}</div>`}${kid || day ? `<p>${titleOf(lv)}</p>` : `<p>${titleOf(lv)}</p><p class="mv">${count(m, 'ход', 'хода', 'ходов')}</p>${st < 3 ? goals(lv, 3, st + 1) : ''}`}${gifts}<button class="go" data-go="${end ? (kid ? KID : 0) : nx}">${end ? 'Играть сначала' : 'Следующий уровень'}</button><div class="ibs">${ib('again', 'Заново', `data-go="${lv}"`)}${ib('levels', 'Уровни', 'data-do="levels"')}</div>`,
+      `${fs ? `<div id="fr">${party()}</div>` : `<div class="pic">${last3.map(f => `<i style="background-image:var(--g${f})"></i>`).join('')}</div>`}<h2>${kid ? 'Молодец!' : fs ? 'С праздником!' : 'Все сыты!'}</h2>${fs ? `<p>Глава «${CHAP[(lv / 25) | 0]}» пройдена, все сыты!</p>` : ''}${zen ? '' : `<div class="st" role="img" aria-label="Звёзд: ${st} из 3">${stars(st)}</div>`}${dt}${zen ? `<p>${titleOf(lv)}</p>` : `<p>${titleOf(lv)}</p><p class="mv">${count(m, 'ход', 'хода', 'ходов')}</p>${st < 3 ? goals(lv, 3, st + 1) : ''}`}${gifts}<button class="go" data-go="${end ? (kid ? KID : 0) : nx}">${end ? 'Играть сначала' : 'Следующий уровень'}</button><div class="ibs">${ib('again', 'Заново', `data-go="${lv}"`)}${ib('levels', 'Уровни', 'data-do="levels"')}${kid ? '' : ib('next', duel ? 'Ответить' : 'Вызов', 'data-do="dare"')}</div>`,
       'wide',
     );
   } else if (stuck(s)) {
@@ -402,6 +406,7 @@ function more() {
   say('Ещё один гриль!');
 }
 function start(n) {
+  if (duel?.l !== n) duel = null;
   if (n >= FEAST) prep(n);
   home(false);
   if (n === DAILY) daily();
@@ -427,7 +432,8 @@ function start(n) {
   got = 0;
   big = mode = extra = busy = false;
   if (n < DAILY) {
-    save.lv = n;
+    // чужой вызов не сдвигает место, где остановились
+    if (!duel) save.lv = n;
     save.kid = 0;
   } else if (isKid(n)) {
     save.kl = n - KID;
@@ -451,7 +457,8 @@ function start(n) {
   );
   coach();
 }
-let later = [];
+let later = [],
+  dared = null;
 // Пальцы и мышь обрабатываются ниже, здесь только клавиатура и программы чтения с экрана
 $('grid').onclick = e => {
   if (e.detail) return;

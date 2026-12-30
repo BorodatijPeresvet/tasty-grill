@@ -171,6 +171,10 @@ async function takeCode(x) {
     letter(i, true);
     return true;
   }
+  if (o?.k === 'c' && cleanDuel(o)) {
+    duelAsk(cleanDuel(o));
+    return true;
+  }
   if (o?.k === 'p' && o.s && typeof o.s === 'object') {
     const his = cleanSave(part(o.s, 'code'));
     guestSave = his;

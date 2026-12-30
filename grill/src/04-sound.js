@@ -83,7 +83,7 @@ function music() {
   }
   if (mus) return;
   mg = ac.createGain();
-  mg.gain.value = 0.16;
+  mg.gain.value = save.calm ? 0.1 : 0.16;
   mg.connect(ac.destination);
   measure();
   mus = setInterval(measure, 3900);

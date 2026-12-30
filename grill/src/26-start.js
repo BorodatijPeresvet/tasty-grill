@@ -1,6 +1,6 @@
 // Запуск
 const hot = window.claude?.hot;
-hot?.snapshot(() => ({ lv, n: DAILY, s, hist, extra, order, gap, got, news, seats, big, mys: [...mys] }));
+hot?.snapshot(() => ({ lv, n: DAILY, s, hist, extra, order, gap, got, news, seats, big, duel, mys: [...mys] }));
 const boot = d => {
   moved(d);
   const hot = !!(d && d.s && LEVELS[d.lv]),
@@ -8,6 +8,8 @@ const boot = d => {
   start(base());
   if (g && g.lv === DAILY) daily();
   if (g) {
+    duel = cleanDuel(g.duel);
+    if (duel?.l !== g.lv) duel = null;
     lv = g.lv;
     s = g.s;
     hist = g.hist || [];

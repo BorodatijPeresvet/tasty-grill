@@ -1,10 +1,6 @@
 // Жизнь в саду, подаренный гриль
 // ---------- Жизнь в саду: друзья меняются местами и переговариваются, поздно вечером спят
-const TALK = ['Привет!', 'Как хорошо!', 'Чаю?', 'Ля-ля-ля', 'Обнимаю!', 'Красота!', 'Пойдём гулять?', 'Вкусно пахнет'],
-  asleep = () => {
-    const h = new Date().getHours();
-    return h >= 21 || h < 6;
-  };
+const TALK = ['Привет!', 'Как хорошо!', 'Чаю?', 'Ля-ля-ля', 'Обнимаю!', 'Красота!', 'Пойдём гулять?', 'Вкусно пахнет'];
 const live = () => {
   const G = $('gs');
   if (!G || garden.edit || document.hidden || !$('dlg').open) return;
@@ -57,7 +53,7 @@ const live = () => {
     r = b.getBoundingClientRect(),
     e = document.createElement('b');
   e.className = 'tk';
-  e.textContent = pick(TALK);
+  e.textContent = pick((Math.random() < 0.6 && WXTALK[weather()]) || TALK);
   e.style.left = Math.min(84, Math.max(16, ((r.left + r.width / 2 - g.left) / g.width) * 100)) + '%';
   e.style.bottom = ((g.bottom - r.top) / g.height) * 100 + '%';
   G.append(e);

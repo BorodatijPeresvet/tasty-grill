@@ -58,7 +58,7 @@ const clock = () => {
   const n = Math.max(0, Math.ceil(F.left / 1000));
   return ((n / 60) | 0) + ':' + ('' + (n % 60)).padStart(2, '0');
 };
-const lim = () => (school ? LES[school.i].p || null : lv < DAILY ? PAR[lv] : null);
+const lim = () => (school ? LES[school.i].p || null : lv < DAILY && !save.calm ? PAR[lv] : null);
 function tally() {
   if (lv === FEAST || lv === DUO) {
     const e = $('sm');
@@ -110,11 +110,17 @@ const goals = (n, a, b) =>
     .join('')}</div>`;
 const NOASK = false,
   brief = q => {
-    if (school || lv >= DAILY || $('dlg').open || (!q && (NOASK || hist.length || !save.brief))) return;
+    if (
+      school ||
+      lv >= DAILY ||
+      $('dlg').open ||
+      (!q && (NOASK || hist.length || !save.brief || (save.calm && ![14, 100, 120].includes(lv))))
+    )
+      return;
     const p = PAR[lv],
       b = save.st[lv] | 0;
     show(
-      `<h2>${titleOf(lv)}</h2>${fest(lv) ? '<p>Праздничный уровень!</p>' : ''}${lv === 100 ? '<p><b>Новое: шампур-сюрприз.</b> Что под обёрткой, узнаете, когда возьмёте его</p>' : lv === 120 ? '<p><b>Новое: заказ по порядку.</b> Гость ждёт сначала первое блюдо, потом второе. За это два сердечка</p>' : lv === 14 ? '<p><b>Новое: большой заказ.</b> Гость просит сразу три блюда. Подайте все в любом порядке и получите приправу</p>' : '<p>Чем меньше ходов, тем больше звёзд</p>'}${q ? `<p><b>Сделано ходов: ${hist.length}</b></p>` : ''}${goals(lv, 3, 1)}${b ? `<p><small>Ваш лучший результат: ${count(b, 'звезда', 'звезды', 'звёзд')}</small></p>` : ''}<button class="go" data-do="ok">${q ? 'Играть дальше' : 'Начать'}</button>`,
+      `<h2>${titleOf(lv)}</h2>${fest(lv) ? '<p>Праздничный уровень!</p>' : ''}${lv === 100 ? '<p><b>Новое: шампур-сюрприз.</b> Что под обёрткой, узнаете, когда возьмёте его</p>' : lv === 120 ? '<p><b>Новое: заказ по порядку.</b> Гость ждёт сначала первое блюдо, потом второе. За это два сердечка</p>' : lv === 14 ? '<p><b>Новое: большой заказ.</b> Гость просит сразу три блюда. Подайте все в любом порядке и получите приправу</p>' : '<p>Чем меньше ходов, тем больше звёзд</p>'}${q ? `<p><b>Сделано ходов: ${hist.length}</b></p>` : ''}${save.calm ? '' : goals(lv, 3, 1)}${b && !save.calm ? `<p><small>Ваш лучший результат: ${count(b, 'звезда', 'звезды', 'звёзд')}</small></p>` : ''}<button class="go" data-do="ok">${q ? 'Играть дальше' : 'Начать'}</button>`,
       'wide',
     );
   };

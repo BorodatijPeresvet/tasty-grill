@@ -27,6 +27,7 @@ function keepGame() {
         seats,
         last3,
         big,
+        duel,
         mys: [...mys],
       }),
     );

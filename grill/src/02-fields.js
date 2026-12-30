@@ -114,6 +114,9 @@ const FIELDS = {
   fr: [[], nums(9, 9999), each, 'code undo'],
   eat: [[], nums(NAMES.length, 9999), each, 'code undo'],
   big: [0, num(9999), best, 'code undo'],
+  // «Накорми друга»: сколько раз накормили досыта и когда был подарок
+  fdn: [0, num(9999), best, ''],
+  fdd: ['', text(10), best, ''],
   // уровень дня, задания недели, подарки
   day: ['', text(10), best, ''],
   best: [0, num(9999), (a, b, how, r, o) => (!r.day || r.day < o.day || !b ? a : r.day > o.day || !a ? b : Math.min(a, b)), ''],
@@ -160,6 +163,7 @@ const FIELDS = {
   vib: [true, x => !!x, mine, 'keep'],
   voice: [true, x => !!x, mine, 'keep'],
   brief: [true, x => !!x, mine, 'keep'],
+  calm: [false, x => !!x, mine, 'keep'],
   // имя, семья: сливаются вместе со списком игроков (adopt)
   nm: ['', text(14), mine, 'code keep'],
   av: [0, num(8), mine, 'code keep'],

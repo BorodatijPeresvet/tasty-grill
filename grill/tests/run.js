@@ -34,6 +34,7 @@ const LIST = [
   ['ten', ['4,5,6'], 8],
   ['ten', ['7,8,9'], 15],
   ['ten', ['10,11,12'], 5],
+  ['cozy', [], 32],
   ['files', ['DOCS'], 12],
   ['upd', ['DOCS'], 3],
   ['pages', ['WWW'], 6],
@@ -147,7 +148,7 @@ const go = t =>
         recursive: true,
         filter: p => !p.endsWith('.js') && !p.endsWith('.html'),
       });
-  fs.rmSync(W, { recursive: true, force: true });
+  if (!process.env.GRILL_KEEP) fs.rmSync(W, { recursive: true, force: true });
   process.exit(fail ? 1 : 0);
 })().catch(e => {
   console.error(e);

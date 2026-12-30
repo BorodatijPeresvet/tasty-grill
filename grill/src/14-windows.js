@@ -111,14 +111,14 @@ const levels = (k = save.kid) => {
   const from = k ? KID : 0,
     n = k ? KIDS.length : DAILY;
   show(
-    `<h2>Уровни</h2><div id="lk">${['Обычные', 'Для малышей'].map((x, i) => `<button data-lvk="${i}" class="${i === +k ? 'now' : ''}" aria-pressed="${i === +k}">${x}</button>`).join('')}</div><div id="md"><button data-md="${FEAST}">Пир горой</button><button data-md="${DUO}">Вдвоём</button></div><div id="lv">${[...Array(n)].map((_, i) => `${!k && i % 25 === 0 ? `<h3>${CHAP[i / 25]}</h3>` : ''}<button data-go="${from + i}" class="${(k ? save.kd : save.done)[i] ? 'done' : ''}${from + i === lv ? ' now' : ''}${!k && fest(i) ? ' ft' : ''}">${i + 1}${!k && save.done[i] ? `<span class="st" role="img" aria-label="звёзд: ${save.st[i] || 1}">${stars(save.st[i] || 1)}</span>` : ''}</button>`).join('')}</div><p><small>${k ? 'С голосом. За уровни дарят наклейки' : 'Меньше ходов — больше звёзд. Можно выбрать любой'}</small></p><button data-do="x">Закрыть</button>`,
+    `<h2>Уровни</h2><div id="lk">${['Обычные', 'Для малышей'].map((x, i) => `<button data-lvk="${i}" class="${i === +k ? 'now' : ''}" aria-pressed="${i === +k}">${x}</button>`).join('')}</div><div id="md"><button data-md="${FEAST}">Пир горой</button><button data-md="${DUO}">Вдвоём</button><button data-md="-1">Накорми друга</button><button data-md="-2">Спокойный режим</button></div><div id="lv">${[...Array(n)].map((_, i) => `${!k && i % 25 === 0 ? `<h3>${CHAP[i / 25]}</h3>` : ''}<button data-go="${from + i}" class="${(k ? save.kd : save.done)[i] ? 'done' : ''}${from + i === lv ? ' now' : ''}${!k && fest(i) ? ' ft' : ''}">${i + 1}${!k && save.done[i] ? `<span class="st" role="img" aria-label="звёзд: ${save.st[i] || 1}">${stars(save.st[i] || 1)}</span>` : ''}</button>`).join('')}</div><p><small>${k ? 'С голосом. За уровни дарят наклейки' : 'Меньше ходов — больше звёзд. Можно выбрать любой'}</small></p><button data-do="x">Закрыть</button>`,
     'wide',
   );
 };
 function book(k) {
   if (k)
     return show(
-      `<h2>${DISH[k - 1][0]}</h2><div class="dish" style="background-image:var(--g${k})"></div><p>${DISH[k - 1][1]}</p><p><small>Приготовлено: ${count(save.eat[k - 1], 'раз', 'раза', 'раз')}</small></p><button data-do="book">К рецептам</button>`,
+      `<h2>${DISH[k - 1][0]}</h2><div class="dish rc" style="background-image:var(--g${k})"></div><p>${DISH[k - 1][1]}</p>${recipe(k)}<p><small>В игре приготовлено: ${count(save.eat[k - 1], 'раз', 'раза', 'раз')}</small></p><button data-do="book">К рецептам</button>`,
       'wide',
     );
   const n = save.eat.filter(Boolean).length;

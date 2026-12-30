@@ -59,10 +59,6 @@ const BIRD =
     '<svg viewBox="0 0 40 34" aria-hidden="true"><g stroke="#6b4a3a" stroke-width="1.500" stroke-linejoin="round"><path d="M4 20 13 17l3 7Z" fill="#7fa8c9"/><path d="M11 20Q12 8 24 7q9 0 9 9 0 13-13 13-9 0-9-9Z" fill="#9cc3df"/><path d="M19 28q10 0 13-9-9-3-13 9Z" fill="#fbe3c2"/><path d="M33 13l5 2-5 2Z" fill="#f5b04c"/><path d="M14 18q6-3 10 2-5 6-10-2Z" fill="#7fa8c9"/></g><circle cx="28" cy="13" r="1.600" fill="#3d2a22"/><path d="M20 29v4M24 29v4" stroke="#b9774a" stroke-width="1.500"/></svg>',
   FLY =
     '<svg viewBox="0 0 30 24" aria-hidden="true"><g stroke="#a8443a" stroke-width="1"><path class="fw" d="M15 12Q4-2 2 8t11 6q-9 3-5 7t7-8Z" fill="#ffc07a"/><path class="fw" d="M15 12Q26-2 28 8t-11 6q9 3 5 7t-7-8Z" fill="#ffc07a"/></g><path d="M15 7v11" stroke="#7a3a30" stroke-width="2" stroke-linecap="round"/></svg>';
-const evening = () => {
-  const h = new Date().getHours();
-  return h >= 18 || h < 7 || look.m === 3;
-};
 function garden(ed, pg) {
   if (pg !== undefined) garden.page = pg;
   garden.edit = ed === true;
@@ -109,11 +105,15 @@ function garden(ed, pg) {
     ]);
   }
   all.sort((a, b) => b[0] - a[0]);
-  const life = E ? '' : look.m === 4 || look.m === 5 ? '' : [0, 1, 2].map(i => `<b class="fl f${i}">${FLY}</b>`).join('');
+  const life = E
+    ? ''
+    : look.m === 4 || look.m === 5 || evening() || weather() === 'rain'
+      ? ''
+      : [0, 1, 2].map(i => `<b class="fl f${i}">${FLY}</b>`).join('');
   save.gd = Math.max(save.gd | 0, n);
   store();
   show(
-    `<div id="gs" class="${E ? 'ed' : ''}${evening() ? ' eve' : ''}">${
+    `<div id="gs" class="${E ? 'ed' : ''}${evening() ? ' eve' : ''}">${sky()}${
       evening()
         ? `<b id="lts">${[
             [14, 14.4],
@@ -136,8 +136,8 @@ function garden(ed, pg) {
             .map(([x, y], i) => `<u style="left:${Q ? 100 - x : x}%;top:${y}%;animation-delay:-${(i * 0.7) % 3}s"></u>`)
             .join('')}</b>`
         : ''
-    }${all.map(x => x[1]).join('')}${life}${!E && !Q && holiday() ? `<b class="hb">${BALL}</b>${holiday().b ? `<b class="hc">${CAKE}</b>` : ''}` : ''}${hasGift() && !E && !Q ? `<button class="gf" data-do="gift" aria-label="Подарок">${GIFT}</button>` : ''}</div>
-<div id="gc"><div class="card"><h2>${E ? 'Расставьте сад' : Q ? 'Наша полянка' : 'Наш сад'}</h2><p id="gt">${E ? 'Двигайте украшения и друзей пальцем' : hasGift() && !Q ? 'Вас ждёт подарок!' : nx ? `Звёзд: ${p}. До ${nx[3]} ещё ${nx[1] - p}` : `Звёзд: ${p}. Сад расцвёл полностью!`}</p><div class="gb">${E ? `<button data-do="reset">Как было</button><button data-do="garden">Готово</button>` : `${n ? '<button data-do="edit">Расставить</button><button data-do="photo">Фото</button>' : ''}${n >= NEAR ? `<button data-pg="${Q ? 0 : 1}">${Q ? 'Сад' : 'Полянка'}</button>` : ''}<button data-do="x">Закрыть</button>`}</div></div></div>`,
+    }${all.map(x => x[1]).join('')}${life}${E ? '' : drops()}${!E && !Q && holiday() ? `<b class="hb">${BALL}</b>${holiday().b ? `<b class="hc">${CAKE}</b>` : ''}` : ''}${hasGift() && !E && !Q ? `<button class="gf" data-do="gift" aria-label="Подарок">${GIFT}</button>` : ''}</div>
+<div id="gc">${E ? '' : skyPick()}<div class="card"><h2>${E ? 'Расставьте сад' : Q ? 'Наша полянка' : 'Наш сад'}</h2><p id="gt">${E ? 'Двигайте украшения и друзей пальцем' : hasGift() && !Q ? 'Вас ждёт подарок!' : nx ? `Звёзд: ${p}. До ${nx[3]} ещё ${nx[1] - p}` : `Звёзд: ${p}. Сад расцвёл полностью!`}</p><div class="gb">${E ? `<button data-do="reset">Как было</button><button data-do="garden">Готово</button>` : `${n ? '<button data-do="edit">Расставить</button><button data-do="photo">Фото</button>' : ''}${n >= NEAR ? `<button data-pg="${Q ? 0 : 1}">${Q ? 'Сад' : 'Полянка'}</button>` : ''}<button data-do="x">Закрыть</button>`}</div></div></div>`,
     Q ? 'garden p2' : 'garden',
   );
   $('gs')
@@ -244,8 +244,9 @@ async function photo() {
     }
     x.drawImage(B, (W - B.width * k) / 2, H - B.height * k, B.width * k, B.height * k);
     x.restore();
+    await skyOn(x, W, H, 0);
     for (const e of gs.querySelectorAll(
-      '.gd:not(.soon) img:not(.sb),.gp i:nth-child(2),.gp .rose,.gp .hat,.gp .wr,.hb i,.hc i',
+      '.gd:not(.soon) img:not(.sb),.gp i:nth-child(2),.gp .rose,.gp .hat,.gp .wr,.gp em,.hb i,.hc i',
     )) {
       const st = getComputedStyle(e);
       if (st.display === 'none') continue;
@@ -260,25 +261,25 @@ async function photo() {
         x.rotate((14 * Math.PI) / 180);
         x.drawImage(i, -w / 2, -h / 2, w, h);
         x.restore();
+      } else if (e.tagName === 'EM') {
+        const w = r.width * K,
+          h = (w * i.height) / i.width;
+        x.drawImage(i, (r.left - G.left) * K, (r.bottom - G.top) * K - h, w, h);
       } else x.drawImage(i, (r.left - G.left) * K, (r.top - G.top) * K, r.width * K, r.height * K);
     }
-    x.textAlign = 'center';
-    x.font = '110px Script';
-    x.lineWidth = 16;
-    x.lineJoin = 'round';
-    x.strokeStyle = '#fffaf0';
-    x.fillStyle = '#d1523f';
-    const T = me.list[me.cur].n ? `Сад: ${me.list[me.cur].n}` : 'Наш сад';
-    x.strokeText(T, W / 2, 190);
-    x.fillText(T, W / 2, 190);
-    shot = c.toDataURL('image/jpeg', 0.9);
+    CARD.sc = c;
+    CARD.f = 0;
+    CARD.t = '';
+    CARD.own = false;
+    await skyOn(x, W, H, 1);
+    await compose(gardenName(), 0);
     if (!save.photo) {
       save.photo = 1;
       store(1);
     }
     log('фото');
     show(
-      `<h2>Фото сада</h2><img id="ph" alt="Фото сада" src="${shot}"><p id="pt"><small>Можно зажать картинку пальцем и сохранить</small></p><button class="go" data-do="send">Отправить или сохранить</button><button data-do="garden">В сад</button>`,
+      `<h2>Фото сада</h2><img id="ph" alt="Фото сада" src="${shot}"><p id="pt"><small>Можно зажать картинку пальцем и сохранить</small></p><button class="go" data-do="send">Отправить или сохранить</button><button data-do="card">Сделать открытку</button><button data-do="garden">В сад</button>`,
       'wide',
     );
   } catch (e) {

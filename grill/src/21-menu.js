@@ -33,7 +33,7 @@ function home(on) {
     go = hist.length && !won(s);
   $('menu').innerHTML =
     `<div><div class="sign" role="heading" aria-level="1">Вкусный гриль</div><div id="mc" aria-hidden="true">${seats.map(g => `<div class="cat${rank(g) > 1 ? ' dressed' : ''}${worn(g)}"><i style="background-image:var(--${PIC[g]}1)"></i><b class="rose" style="${ROSE[g]}"></b>${hat(g)}</div>`).join('')}</div><button id="who" data-hush data-m="who"><i style="background-image:var(--${PIC[me.list[me.cur].a]}1)"></i>${esc(nameOf(me.cur))}</button>
- <p${store.bad ? ' style="display:block!important;margin:4px 0;color:var(--red)"' : hd ? ' class="hp"' : ''}>${store.bad ? NOROOM : hd ? `${hd.h.replace('!', '')}${hd.b ? ', ' + esc(hd.t) : ''}!` : 'Собирайте по три одинаковых шампура и кормите гостей'}</p><button class="go" data-m="play">${go ? 'Продолжить' : 'Играть'}<small>${titleOf(won(s) ? nextOf(lv) : lv)}</small></button>
+ <p${store.bad ? ' style="display:block!important;margin:4px 0;color:var(--red)"' : hd ? ' class="hp"' : ''}>${store.bad ? NOROOM : hd ? `${hd.h.replace('!', '')}${hd.b ? ', ' + esc(hd.t) : ''}!` : 'Собирайте по три одинаковых шампура и кормите гостей'}</p><button class="go" data-m="play">${go ? 'Продолжить' : 'Играть'}<small>${titleOf(won(s) ? onward() : lv)}</small></button>
  ${go ? `<button id="ag" data-m="again">${lv === DAILY ? 'Уровень дня' : titleOf(lv)} с начала</button>` : ''}<div id="m2">${mb('levels', save.kid ? 'Детские' : 'Уровни', save.kid ? `${n1(save.kd)} из ${KIDS.length}` : `${n} из ${DAILY}`)}${mb('today', 'Сегодня', newMail() ? '<u>Письмо!</u>' : weekDone() > 2 && save.dl.includes(today()) ? 'Всё готово!' : `Задания: ${weekDone()} из 3`)}${mb('garden', 'Сад', hasGift() ? '<u>Подарок!</u>' : `${opened()} из ${DEC.length}`)}${mb('album', 'Альбом', newTale() || save.fresh.length || cafeN(points()) > (save.cfn | 0) || stkN() > (save.skn | 0) ? '<u>Новое!</u>' : 'Друзья, медали')}</div>
  <div id="mf"><button data-m="how">Как играть</button><button data-m="set">Настройки</button></div></div>`;
   $('menu').scrollTop = 0;
@@ -55,7 +55,7 @@ $('menu').onclick = e => {
   if (m === 'album') return album();
   if (m === 'today') return tasks();
   if (m === 'play')
-    return won(s) ? ask(nextOf(lv)) : hist.length || lv >= DAILY ? (home(false), !busy && stuck(s) ? after(run) : 0) : ask(lv);
+    return won(s) ? ask(onward()) : hist.length || lv >= DAILY ? (home(false), !busy && stuck(s) ? after(run) : 0) : ask(lv);
   if (m === 'again') return start(lv);
   if (m === 'levels') {
     levels();
@@ -125,7 +125,40 @@ $('dlg').onclick = e => {
   if (d.do === 'mout') return moveOut();
   if (d.do === 'min') return takeCode($('ci').value);
   if (d.do === 'mmerge') return mergeIn();
+  if (d.md === '-1') return feed(1);
+  if (d.md === '-2') return calmInfo();
   if (d.md) return modeInfo(+d.md);
+  if (d.fd2) return performance.now() - (feedEnd.skip || -1e3) < 80 ? 0 : feedTap(q);
+  if (d.do === 'fdsay') return tell(`Хочу ${ACC[FD.k - 1]}!`);
+  if (d.do === 'fdmore') return feed(2);
+  if (d.do === 'fdx') return $('dlg').close();
+  if (d.do === 'calm') return setCalm();
+  if (d.do === 'dare') return dare(...dared);
+  if (d.do === 'dseal') return dseal();
+  if (d.do === 'dgo') return duelGo();
+  if (d.do === 'dback') {
+    $('dlg').className = dare.back[0];
+    $('dlg').innerHTML = dare.back[1];
+    return;
+  }
+  if (d.do === 'card') return card();
+  if (d.cfr !== undefined) {
+    CARD.f = +d.cfr;
+    return recard();
+  }
+  if (d.cw !== undefined) {
+    CARD.t = CARD.t === WISH[d.cw] && !CARD.own ? '' : WISH[d.cw];
+    CARD.own = false;
+    $('cwt').value = '';
+    return recard();
+  }
+  if (d.do === 'sky') return void ($('skp').hidden = !$('skp').hidden);
+  if (d.sky !== undefined) {
+    mySky = d.sky;
+    log('небо', { k: d.sky });
+    garden();
+    return void ($('skp').hidden = false);
+  }
   if (d.do === 'out') {
     $('dlg').close();
     run++;
@@ -212,7 +245,7 @@ $('dlg').onclick = e => {
   if (d.go === undefined && !d.do) return;
   $('dlg').close();
   if (isHome()) home(true);
-  if (d.do === 'x' && won(s) && !isHome() && !school) return ask(nextOf(lv));
+  if (d.do === 'x' && won(s) && !isHome() && !school) return ask(onward());
   if (d.do === 'undo') rewind();
   if (d.do === 'more') more();
   if (d.do === 'spice') setSpice(true);
