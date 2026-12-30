@@ -1,0 +1,10 @@
+{
+  "name": "tasty-grill",
+  "private": true,
+  "scripts": {
+    "test": "node grill/tests/run.js"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

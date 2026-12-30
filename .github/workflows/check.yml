@@ -1,0 +1,68 @@
+name: Проверка игры
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  game:
+    name: Игра (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # Зимой, летом и осенью игра выглядит и ведёт себя по-разному, поэтому проверяются все времена года
+        include:
+          - { name: сегодня, date: '' }
+          - { name: зима, date: '2026-12-30' }
+          - { name: весна, date: '2027-04-14' }
+          - { name: лето, date: '2027-07-05' }
+          - { name: осень, date: '2027-10-10' }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: python3 -m pip install --break-system-packages pillow
+      - name: Проверки
+        run: node grill/tests/run.js
+        env:
+          GRILL_DATE: ${{ matrix.date }}
+          GRILL_OUT: ${{ runner.temp }}/out
+      - name: Снимки упавших проверок
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: Снимки (${{ matrix.name }})
+          path: ${{ runner.temp }}/out
+          if-no-files-found: ignore
+          retention-days: 14
+
+  site:
+    name: Сайт
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps --only-shell chromium
+      - name: Дождаться выкладки и открыть игру
+        run: node grill/tests/site.js https://borodatijperesvet.github.io/tasty-grill/
