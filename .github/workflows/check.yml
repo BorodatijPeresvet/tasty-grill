@@ -1,4 +1,4 @@
-name: Проверка игры
+name: Проверка и выкладка
 
 on:
   push:
@@ -11,7 +11,8 @@ permissions:
 
 concurrency:
   group: check-${{ github.ref }}
-  cancel-in-progress: true
+  # выкладку на полпути не обрываем: следующая подождёт
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   game:
@@ -51,9 +52,46 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  # Сайт обновляется, только если прошли все проверки игры
+  deploy:
+    name: Выкладка
+    needs: game
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: https://borodatijperesvet.github.io/tasty-grill/
+    steps:
+      - name: Кто выкладывает сайт
+        id: mode
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          type=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)
+          echo "type=$type" >> "$GITHUB_OUTPUT"
+          if [ "$type" != workflow ]; then
+            echo "::warning title=Сайт выкладывается без проверок::Settings → Pages → Source: выберите GitHub Actions"
+          fi
+      - uses: actions/checkout@v7
+        if: steps.mode.outputs.type == 'workflow'
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.mode.outputs.type == 'workflow'
+        with:
+          name: github-pages-${{ github.run_attempt }}
+          path: docs
+      - uses: actions/deploy-pages@v5
+        if: steps.mode.outputs.type == 'workflow'
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+
   site:
     name: Сайт
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: deploy
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
