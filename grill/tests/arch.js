@@ -8,7 +8,7 @@ const n=await p.evaluate(()=>JSON.parse(localStorage['tasty-grill-logs']).length
 await p.click('#pickLv');await p.click('[data-m=set]').then(()=>p.click('#dlg [data-do=bug]'));await p.waitForTimeout(200);await p.screenshot({path:`a${+clip}.png`});await p.click('[data-do=copy]');await p.waitForTimeout(300);await p.screenshot({path:`b${+clip}.png`});
 const x=clip?await p.evaluate(()=>navigator.clipboard.readText()):await p.inputValue('#lt');ok(clip?'копирование':'запасное поле',/ОТМЕТКА/.test(x)&&(x.match(/^== /gm)||[]).length===3&&/"ход"/.test(x),x.length);
 if(clip){// переполнение
-await p.evaluate(()=>{const a=JSON.parse(localStorage['tasty-grill-logs']);for(let i=0;i<9;i++)a.push({sid:'x'+i,part:0,v:'',scr:'',ua:'',ev:'я'.repeat(59000)});localStorage['tasty-grill-logs']=JSON.stringify(a)});await p.click('[data-do=x]');await p.reload();await p.waitForTimeout(5500);const L=await p.evaluate(()=>localStorage['tasty-grill-logs'].length);ok('размер ограничен',L<270000,L);
+await p.evaluate(()=>{const a=JSON.parse(localStorage['tasty-grill-logs']);for(let i=0;i<9;i++)a.push({sid:'x'+i,part:0,v:'2099',scr:'',ua:'',ev:'я'.repeat(59000)});localStorage['tasty-grill-logs']=JSON.stringify(a)});await p.click('[data-do=x]');await p.reload();await p.waitForTimeout(5500);const L=await p.evaluate(()=>localStorage['tasty-grill-logs'].length);ok('размер ограничен',L<270000,L);
 // появился аккаунт: накопленное уходит
 await c.addInitScript(mock);await p.reload();await p.waitForTimeout(1500);const r=await p.evaluate(()=>({a:JSON.parse(localStorage['tasty-grill-logs']||'[]').length,d:Object.keys(JSON.parse(localStorage.__db||'{}')).filter(k=>k.startsWith('logs/')).length}));ok('с аккаунтом накопленное отправлено',r.a===0&&r.d>=4,JSON.stringify(r))}}
 await b.close()})()
