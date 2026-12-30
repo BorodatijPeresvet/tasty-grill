@@ -1,24 +1,32 @@
 // Правила игры. Состояние: гриль = список слоёв, слой = 3 места, 0 = пусто.
+// Особые места: 100+k — продукт k под крышкой (откроется после любой тройки), 300+k и 200+k — во льду (растает после двух троек, осталась одна).
+const locked = v => v > 99, hasLock = l => l.some(locked);
 const clone = s => s.map(g => g.map(l => l.slice()));
-const triple = l => l[0] && l[0] === l[1] && l[1] === l[2];
+const triple = l => l[0] && l[0] < 100 && l[0] === l[1] && l[1] === l[2];
 const front = g => g[0];
-// Убирает собранные тройки и открывает следующий слой. Возвращает число тройек.
+// Убирает пустые верхние слои
+const strip = s => { for (const g of s) while (g.length > 1 && !g[0].some(Boolean)) g.shift(); };
+// После собранной тройки крышки открываются, лёд тает на шаг. Возвращает изменившиеся места.
+function thaw(s) {
+  const out = [];
+  s.forEach((g, a) => g[0].forEach((v, i) => { if (locked(v)) { g[0][i] = v > 299 ? v - 100 : v % 100; out.push([a, i]); } }));
+  return out;
+}
+// Убирает собранные тройки и открывает следующий слой. Возвращает число троек.
 function settle(s) {
-  let n = 0;
-  for (const g of s) for (;;) {
-    const t = triple(g[0]);
-    if (t) n++;
-    if (!t && g[0].some(Boolean)) break;
-    if (g.length > 1) g.shift();
-    else { g[0] = [0, 0, 0]; break; }
+  for (let n = 0; ; n++) {
+    strip(s);
+    const g = s.find(g => triple(g[0]));
+    if (!g) return n;
+    g[0] = [0, 0, 0];
+    thaw(s);
   }
-  return n;
 }
 const move = (s, a, i, b, j) => { s[b][0][j] = s[a][0][i]; s[a][0][i] = 0; };
 const won = s => s.every(g => g.length === 1 && !g[0].some(Boolean));
 function visible(s) {
   const c = {};
-  s.forEach(g => g[0].forEach(k => { if (k) c[k] = (c[k] || 0) + 1; }));
+  s.forEach(g => g[0].forEach(k => { if (k && k < 100) c[k] = (c[k] || 0) + 1; }));
   return c;
 }
 const empties = s => s.reduce((n, g) => n + g[0].filter(k => !k).length, 0);
@@ -26,8 +34,8 @@ const empties = s => s.reduce((n, g) => n + g[0].filter(k => !k).length, 0);
 function stuck(s) {
   if (won(s)) return false;
   const e = empties(s);
-  if (!e) return true;
-  return !Object.values(visible(s)).some(n => n >= 3) && (e < 3 || !s.some(g => g.length > 1));
+  if (!e || s.every(g => hasLock(g[0]))) return true;
+  return !Object.values(visible(s)).some(n => n >= 3) && (e < 3 || !s.some(g => g.length > 1 && !hasLock(g[0])));
 }
 const pick = a => a[Math.floor(Math.random() * a.length)];
 // Одна случайная попытка пройти уровень. Возвращает список ходов или null.
@@ -40,7 +48,7 @@ function playout(s0) {
     const c = visible(s), ts = Object.keys(c).map(Number).filter(k => c[k] >= 3);
     if (ts.length) {
       const t = pick(ts), cnt = g => g[0].filter(k => k === t).length;
-      const best = Math.max(...s.map(cnt)), g = pick(s.map((_, i) => i).filter(i => cnt(s[i]) === best));
+      const free = s.map((_, i) => i).filter(i => !hasLock(s[i][0])), best = Math.max(...free.map(i => cnt(s[i]))), g = pick(free.filter(i => cnt(s[i]) === best));
       for (let n = 0; n < 12; n++) {
         const hole = s[g][0].indexOf(0);
         if (hole >= 0) {
@@ -56,7 +64,7 @@ function playout(s0) {
         }
       }
     } else {
-      const g = pick(s.map((_, i) => i).filter(i => s[i].length > 1)), depth = s[g].length;
+      const g = pick(s.map((_, i) => i).filter(i => s[i].length > 1 && !hasLock(s[i][0]))), depth = s[g].length;
       while (s[g].length === depth) {
         const i = s[g][0].findIndex(Boolean), holes = [];
         s.forEach((x, a) => { if (a !== g) x[0].forEach((k, j) => { if (!k) holes.push([a, j]); }); });
