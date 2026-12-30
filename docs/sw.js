@@ -1,5 +1,5 @@
 // Игра без интернета: сначала сеть, при неудаче сохранённая копия. Чужие кэши этого адреса не трогаем.
-const P='tasty-grill-',C=P+'f76a40b431',F=['./','manifest.webmanifest','icon-192.png','icon-512.png'];
+const P='tasty-grill-',C=P+'31b5c6eb89',F=['./','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'no-cache'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith(P)&&n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
