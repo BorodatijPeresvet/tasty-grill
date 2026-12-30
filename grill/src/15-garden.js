@@ -137,7 +137,7 @@ function garden(ed, pg) {
             .join('')}</b>`
         : ''
     }${all.map(x => x[1]).join('')}${life}${E ? '' : drops()}${!E && !Q && holiday() ? `<b class="hb">${BALL}</b>${holiday().b ? `<b class="hc">${CAKE}</b>` : ''}` : ''}${hasGift() && !E && !Q ? `<button class="gf" data-do="gift" aria-label="Подарок">${GIFT}</button>` : ''}</div>
-<div id="gc">${E ? '' : skyPick()}<div class="card"><h2>${E ? 'Расставьте сад' : Q ? 'Наша полянка' : 'Наш сад'}</h2><p id="gt">${E ? 'Двигайте украшения и друзей пальцем' : hasGift() && !Q ? 'Вас ждёт подарок!' : nx ? `Звёзд: ${p}. До ${nx[3]} ещё ${nx[1] - p}` : `Звёзд: ${p}. Сад расцвёл полностью!`}</p><div class="gb">${E ? `<button data-do="reset">Как было</button><button data-do="garden">Готово</button>` : `${n ? '<button data-do="edit">Расставить</button><button data-do="photo">Фото</button>' : ''}${n >= NEAR ? `<button data-pg="${Q ? 0 : 1}">${Q ? 'Сад' : 'Полянка'}</button>` : ''}<button data-do="x">Закрыть</button>`}</div></div></div>`,
+<div id="gc">${E ? '' : skyPick()}<div class="card"><h2>${E ? 'Расставьте сад' : Q ? 'Наша полянка' : 'Наш сад'}</h2><p id="gt">${E ? 'Двигайте украшения и друзей пальцем' : hasGift() && !Q ? 'Вас ждёт подарок!' : nx ? `Звёзд: ${p}. До ${nx[3]} ещё ${nx[1] - p}` : `Звёзд: ${p}. Сад расцвёл полностью!`}</p><div class="gb">${E ? `<button data-do="reset">По порядку</button><button data-do="garden">Готово</button>` : `${n ? '<button data-do="edit">Расставить</button><button data-do="photo">Фото</button>' : ''}${n >= NEAR ? `<button data-pg="${Q ? 0 : 1}">${Q ? 'Сад' : 'Полянка'}</button>` : ''}<button data-do="x">Закрыть</button>`}</div></div></div>`,
     Q ? 'garden p2' : 'garden',
   );
   $('gs')

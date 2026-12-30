@@ -2076,16 +2076,16 @@ p.big {
   pointer-events: none;
 }
 .hb {
-  left: 4%;
-  bottom: 39%;
+  left: 68%;
+  bottom: 45%;
   width: 20%;
   transform-origin: 50% 100%;
   animation: swing 3s ease-in-out infinite alternate;
 }
 .hc {
-  left: 50%;
-  bottom: 12.5%;
-  width: 15%;
+  left: 54.5%;
+  bottom: 10.3%;
+  width: 12%;
 }
 .hc ~ .gf {
   bottom: 25%;
@@ -3668,8 +3668,8 @@ dialog textarea {
 }
 .zs > em {
   position: absolute;
-  left: -12%;
-  right: -12%;
+  left: 0;
+  right: 0;
   bottom: 3%;
   aspect-ratio: 1;
   background: 50% 100%/100% no-repeat;
@@ -3975,6 +3975,29 @@ dialog #skb {
     margin-bottom: 0;
   }
 }
+/* Друзья, которые ещё не пришли */
+dialog button i.qm,
+dialog .shut .cat i.qm {
+  display: grid;
+  place-items: center;
+  opacity: 1;
+  filter: none;
+  border-radius: 14px;
+  background: radial-gradient(#fff6e4, #f7dfbd);
+  color: #cf9a63;
+  font:
+    700 24px Text,
+    serif;
+  font-style: normal;
+}
+.pal .qm {
+  position: absolute;
+  inset: 2px;
+}
+dialog #tb i.qm {
+  display: grid;
+  font-size: 46px;
+}
 
 </style></head><body>
 <div id="fx" aria-hidden="true"></div>
@@ -4078,7 +4101,7 @@ function solve(s, tries) {
 
 // Журнал: касания, ходы, ошибки
 // ---------- Журнал для проверки игры: касания, ходы, расклады, окошки, ошибки. С аккаунтом уходят владельцу игры, без аккаунта копятся на устройстве, и их можно отправить кнопкой.
-const LOG = { v: '2026-12-30T15:11', sid: '', part: 0, ev: [], size: 0, dirty: false, send: null, ok: null, t0: Date.now() };
+const LOG = { v: '2026-12-30T18:18', sid: '', part: 0, ev: [], size: 0, dirty: false, send: null, ok: null, t0: Date.now() };
 {
   const d = new Date(),
     z = n => String(n).padStart(2, '0');
@@ -4463,31 +4486,35 @@ const wr = (g, full) => {
   const w = wearOf(g);
   return `<b class="wr"${w ? ` style="${wearCss(g, w, full)}"` : ' hidden'}></b>`;
 };
+// Кто ещё не пришёл, тот сюрприз: ни силуэта, ни имени
+const QM = '<i class="qm">?</i>';
 const hat = g => wr(g) + `<b class="hat" style="${HAT[g]};background-image:var(--h_${PIC[g]})"></b>`;
 KIDS.forEach((x, i) => (LEVELS[KID + i] = x));
 // Украшения сада: место — левый край, низ, ширина в процентах картинки фона; порядок рисования — от дальних к ближним
 const SPOT = {
-    fountain: [41, 31.5, 18],
-    arch: [28, 28, 44],
-    birdhouse: [20, 27, 11],
-    lantern: [70, 28, 6],
-    swing: [8, 16.5, 35],
-    bench: [59, 19.5, 35],
-    cart: [7, 4.5, 25],
-    table: [34, 2, 47],
-    house: [2, 33, 34],
-    tree: [55, 26, 43],
-    hive: [39, 27.5, 18],
-    hammock: [0, 20, 42],
-    pond: [51, 15, 44],
-    fire: [21, 2.5, 58],
+    // три ряда, чтобы никто никого не закрывал; края до 10% на высоких телефонах не видны
+    arch: [31.5, 34.5, 37],
+    fountain: [42.5, 37, 15],
+    birdhouse: [15, 34.5, 10],
+    lantern: [81, 31, 5.5],
+    swing: [10.5, 17.5, 29],
+    bench: [60.5, 18, 29],
+    cart: [10.5, 2.5, 20.5],
+    table: [35.5, 1.5, 50],
+    house: [10.5, 39, 27],
+    tree: [54.5, 34.5, 35],
+    hive: [42.5, 37.5, 11.5],
+    hammock: [10.5, 21.5, 35],
+    pond: [54.5, 21.5, 35],
+    fire: [24, 2, 52],
   },
+  // кто сидит: [гость, гость, высота, ширина, место первого, место второго, место одного]
   SIT = {
     fire: [6, 7, 48, 37, -8.5, 71.5, 31],
     hammock: [8, -1, 30, 46, 27, 27, 27],
-    bench: [1, 4, 22, 60, -3, 42, 20],
-    swing: [2, 5, 12, 46, 12.5, 41.5, 27],
-    table: [0, 3, 14, 48, -3, 54, 26],
+    bench: [1, 4, 22, 48, 2, 50, 26],
+    swing: [2, 5, 12, 38, 12, 50, 31],
+    table: [0, 3, 14, 48, 0, 52, 26],
   };
 // Наклейки в порядке открытия: новые только в конец, сохранение помнит номера
 const STK = [
@@ -6697,7 +6724,7 @@ function pals() {
           g < 3
             ? ['«' + MOOD[g + 1] + '»', 'новый друг и история', 'две приправы']
             : ['приправа', g < 6 ? 'новый друг и история' : 'розочка и история', 'две приправы'];
-      return `<div class="pal${is ? '' : ' shut'}"><div class="cat${q > 1 ? ' dressed' : ''}${worn(g)}"><i style="background-image:var(--${PIC[g]}${q ? 1 : 0})"></i><b class="rose" style="${ROSE[g]}"></b>${wr(g)}</div>${is ? `<b>${n}<u style="${bg(FAV[g])}" role="img" aria-label="любимое блюдо: ${NAMES[FAV[g] - 1]}"></u></b><small>${to ? `${RANK[q]}, подарок: ${gift[q]}` : 'Лучший друг!'}</small><div class="pm" role="img" aria-label="Дружба: ${p}${to ? ' из ' + to : ''}"><i style="width:${to ? (p / to) * 100 : 100}%"></i></div>` : `<b>Кто это?</b><small>Придёт, когда ${WHO[g - 3].toLowerCase()} станет вашим близким другом</small>`}</div>`;
+      return `<div class="pal${is ? '' : ' shut'}">${is ? `<div class="cat${q > 1 ? ' dressed' : ''}${worn(g)}"><i style="background-image:var(--${PIC[g]}${q ? 1 : 0})"></i><b class="rose" style="${ROSE[g]}"></b>${wr(g)}</div>` : `<div class="cat">${QM}</div>`}${is ? `<b>${n}<u style="${bg(FAV[g])}" role="img" aria-label="любимое блюдо: ${NAMES[FAV[g] - 1]}"></u></b><small>${to ? `${RANK[q]}, подарок: ${gift[q]}` : 'Лучший друг!'}</small><div class="pm" role="img" aria-label="Дружба: ${p}${to ? ' из ' + to : ''}"><i style="width:${to ? (p / to) * 100 : 100}%"></i></div>` : `<b>Кто это?</b><small>${open(g - 3) ? `Придёт, когда ${WHO[g - 3].toLowerCase()} станет вашим близким другом` : 'Пока сюрприз'}</small>`}</div>`;
     }).join(
       '',
     )}</div><p><small>Заказ +1 к дружбе, любимое блюдо +2</small></p><div class="gb"><button data-do="wear">Гардероб</button>${bk()}</div>`,
@@ -6798,7 +6825,7 @@ const levels = (k = save.kid) => {
   const from = k ? KID : 0,
     n = k ? KIDS.length : DAILY;
   show(
-    `<h2>Уровни</h2><div id="lk">${['Обычные', 'Для малышей'].map((x, i) => `<button data-lvk="${i}" class="${i === +k ? 'now' : ''}" aria-pressed="${i === +k}">${x}</button>`).join('')}</div><div id="md"><button data-md="${FEAST}">Пир горой</button><button data-md="${DUO}">Вдвоём</button><button data-md="-1">Накорми друга</button><button data-md="-2">Спокойный режим</button></div><div id="lv">${[...Array(n)].map((_, i) => `${!k && i % 25 === 0 ? `<h3>${CHAP[i / 25]}</h3>` : ''}<button data-go="${from + i}" class="${(k ? save.kd : save.done)[i] ? 'done' : ''}${from + i === lv ? ' now' : ''}${!k && fest(i) ? ' ft' : ''}">${i + 1}${!k && save.done[i] ? `<span class="st" role="img" aria-label="звёзд: ${save.st[i] || 1}">${stars(save.st[i] || 1)}</span>` : ''}</button>`).join('')}</div><p><small>${k ? 'С голосом. За уровни дарят наклейки' : 'Меньше ходов — больше звёзд. Можно выбрать любой'}</small></p><button data-do="x">Закрыть</button>`,
+    `<h2>Уровни</h2><div id="lk">${['Обычные', 'Для малышей'].map((x, i) => `<button data-lvk="${i}" class="${i === +k ? 'now' : ''}" aria-pressed="${i === +k}">${x}</button>`).join('')}</div><div id="md"><button data-md="${FEAST}">Пир горой</button><button data-md="${DUO}">Вдвоём</button><button data-md="-1">Накорми друга</button><button data-md="-2">Спокойный режим</button></div><div id="lv">${[...Array(n)].map((_, i) => `${!k && i % 25 === 0 ? `<h3>${CHAP[i / 25]}</h3>` : ''}<button data-go="${from + i}" class="${(k ? save.kd : save.done)[i] ? 'done' : ''}${from + i === lv || (!k && isKid(lv) && i === save.lv) ? ' now' : ''}${!k && fest(i) ? ' ft' : ''}">${i + 1}${!k && save.done[i] ? `<span class="st" role="img" aria-label="звёзд: ${save.st[i] || 1}">${stars(save.st[i] || 1)}</span>` : ''}</button>`).join('')}</div><p><small>${k ? 'С голосом. За уровни дарят наклейки' : 'Меньше ходов — больше звёзд. Можно выбрать любой'}</small></p><button data-do="x">Закрыть</button>`,
     'wide',
   );
 };
@@ -6953,7 +6980,7 @@ function garden(ed, pg) {
             .join('')}</b>`
         : ''
     }${all.map(x => x[1]).join('')}${life}${E ? '' : drops()}${!E && !Q && holiday() ? `<b class="hb">${BALL}</b>${holiday().b ? `<b class="hc">${CAKE}</b>` : ''}` : ''}${hasGift() && !E && !Q ? `<button class="gf" data-do="gift" aria-label="Подарок">${GIFT}</button>` : ''}</div>
-<div id="gc">${E ? '' : skyPick()}<div class="card"><h2>${E ? 'Расставьте сад' : Q ? 'Наша полянка' : 'Наш сад'}</h2><p id="gt">${E ? 'Двигайте украшения и друзей пальцем' : hasGift() && !Q ? 'Вас ждёт подарок!' : nx ? `Звёзд: ${p}. До ${nx[3]} ещё ${nx[1] - p}` : `Звёзд: ${p}. Сад расцвёл полностью!`}</p><div class="gb">${E ? `<button data-do="reset">Как было</button><button data-do="garden">Готово</button>` : `${n ? '<button data-do="edit">Расставить</button><button data-do="photo">Фото</button>' : ''}${n >= NEAR ? `<button data-pg="${Q ? 0 : 1}">${Q ? 'Сад' : 'Полянка'}</button>` : ''}<button data-do="x">Закрыть</button>`}</div></div></div>`,
+<div id="gc">${E ? '' : skyPick()}<div class="card"><h2>${E ? 'Расставьте сад' : Q ? 'Наша полянка' : 'Наш сад'}</h2><p id="gt">${E ? 'Двигайте украшения и друзей пальцем' : hasGift() && !Q ? 'Вас ждёт подарок!' : nx ? `Звёзд: ${p}. До ${nx[3]} ещё ${nx[1] - p}` : `Звёзд: ${p}. Сад расцвёл полностью!`}</p><div class="gb">${E ? `<button data-do="reset">По порядку</button><button data-do="garden">Готово</button>` : `${n ? '<button data-do="edit">Расставить</button><button data-do="photo">Фото</button>' : ''}${n >= NEAR ? `<button data-pg="${Q ? 0 : 1}">${Q ? 'Сад' : 'Полянка'}</button>` : ''}<button data-do="x">Закрыть</button>`}</div></div></div>`,
     Q ? 'garden p2' : 'garden',
   );
   $('gs')
@@ -7318,7 +7345,7 @@ const told = g => rank(g) > 1,
 function tales() {
   hush();
   show(
-    `<h2>Альбом историй</h2><div id="tb" tabindex="0">${TALE.map((s, g) => (told(g) ? `<button data-tale="${g}"><i style="background-image:var(--t_${g})"></i><b>${s[0]}</b>${save.tl[g] ? '' : '<u>Новая!</u>'}</button>` : `<button disabled><i class="no" style="background-image:var(--${PIC[g]}0)"></i><b>${open(g) ? `Дружба: ${save.fr[g]} из ${STEP[1]}` : 'Кто это?'}</b></button>`)).join('')}</div><p><small>История откроется, когда гость станет близким другом</small></p>${bk()}`,
+    `<h2>Альбом историй</h2><div id="tb" tabindex="0">${TALE.map((s, g) => (told(g) ? `<button data-tale="${g}"><i style="background-image:var(--t_${g})"></i><b>${s[0]}</b>${save.tl[g] ? '' : '<u>Новая!</u>'}</button>` : `<button disabled>${open(g) ? `<i class="no" style="background-image:var(--${PIC[g]}0)"></i>` : QM}<b>${open(g) ? `Дружба: ${save.fr[g]} из ${STEP[1]}` : 'Кто это?'}</b></button>`)).join('')}</div><p><small>История откроется, когда гость станет близким другом</small></p>${bk()}`,
     'wide',
   );
 }
@@ -7443,7 +7470,7 @@ function tasks() {
   );
 }
 const party = () =>
-  ALL.filter(g => g < 6 || open(g))
+  ALL.filter(open)
     .map(g => `<i style="background-image:var(--f_${PIC[g]}1)">${wr(g, 1)}</i>`)
     .join('');
 // Праздники семьи
@@ -7549,7 +7576,7 @@ function wardrobe(g = who) {
     w = wearOf(g),
     nx = WNEED[n];
   show(
-    `<h2>Гардероб</h2><div id="wt"><div class="cat${rank(g) > 1 ? ' dressed' : ''}${worn(g)}"><i style="background-image:var(--f_${PIC[g]}${w ? 1 : 0})"></i>${wr(g, 1)}</div><div id="wp">${PIC.map((p, i) => `<button data-wg="${i}" class="${i === g ? 'now' : ''}"${open(i) ? '' : ' disabled'} aria-label="${open(i) ? WHO[i] : 'Ещё не пришёл'}"><i style="background-image:var(--${p}0)"></i></button>`).join('')}</div></div><div id="wd">${WEAR.map((x, i) => (i < n ? `<button data-w="${i + 1}" class="${w === i + 1 ? 'now' : ''}" aria-label="${x[0]}"><i style="background-image:var(--w_${x[1]})"></i></button>` : `<button disabled aria-label="Откроется за медали: ${WNEED[i]}"><i class="no" style="background-image:var(--w_${x[1]})"></i><small>${WNEED[i]}</small></button>`)).join('')}</div><p><small>${nx ? `Новый наряд за ${count(nx, 'медаль', 'медали', 'медалей')}, у вас ${sum(medals())}` : 'Все наряды открыты!'}</small></p><div class="gb">${w ? '<button data-w="0">Снять</button>' : ''}${bk()}</div>`,
+    `<h2>Гардероб</h2><div id="wt"><div class="cat${rank(g) > 1 ? ' dressed' : ''}${worn(g)}"><i style="background-image:var(--f_${PIC[g]}${w ? 1 : 0})"></i>${wr(g, 1)}</div><div id="wp">${PIC.map((p, i) => `<button data-wg="${i}" class="${i === g ? 'now' : ''}"${open(i) ? '' : ' disabled'} aria-label="${open(i) ? WHO[i] : 'Ещё не пришёл'}">${open(i) ? `<i style="background-image:var(--${p}0)"></i>` : QM}</button>`).join('')}</div></div><div id="wd">${WEAR.map((x, i) => (i < n ? `<button data-w="${i + 1}" class="${w === i + 1 ? 'now' : ''}" aria-label="${x[0]}"><i style="background-image:var(--w_${x[1]})"></i></button>` : `<button disabled aria-label="Откроется за медали: ${WNEED[i]}"><i class="no" style="background-image:var(--w_${x[1]})"></i><small>${WNEED[i]}</small></button>`)).join('')}</div><p><small>${nx ? `Новый наряд за ${count(nx, 'медаль', 'медали', 'медалей')}, у вас ${sum(medals())}` : 'Все наряды открыты!'}</small></p><div class="gb">${w ? '<button data-w="0">Снять</button>' : ''}${bk()}</div>`,
     'wide',
   );
 }
@@ -7733,9 +7760,9 @@ function players() {
   );
 }
 function playerForm(add) {
-  form = { add, a: add ? me.list.length % 9 : me.list[me.cur].a };
+  form = { add, a: add ? me.list.length % 3 : me.list[me.cur].a };
   show(
-    `<h2>${add ? 'Новый игрок' : 'Ваше имя'}</h2><input id="pn" maxlength="14" autocomplete="off" aria-label="Имя" placeholder="Имя" value="${add ? '' : esc(me.list[me.cur].n)}"><div id="pv">${PIC.map((p, i) => `<button data-hush data-av="${i}" class="${i === form.a ? 'now' : ''}" aria-label="${WHO[i]}"><i style="background-image:var(--${p}1)"></i></button>`).join('')}</div><button class="go" data-do="savepl">${add ? 'Играть' : 'Сохранить'}</button><button data-do="who">Назад</button>`,
+    `<h2>${add ? 'Новый игрок' : 'Ваше имя'}</h2><input id="pn" maxlength="14" autocomplete="off" aria-label="Имя" placeholder="Имя" value="${add ? '' : esc(me.list[me.cur].n)}"><div id="pv">${PIC.map((p, i) => (open(i) || i === form.a ? `<button data-hush data-av="${i}" class="${i === form.a ? 'now' : ''}" aria-label="${WHO[i]}"><i style="background-image:var(--${p}1)"></i></button>` : `<button disabled aria-label="Ещё не пришёл">${QM}</button>`)).join('')}</div><button class="go" data-do="savepl">${add ? 'Играть' : 'Сохранить'}</button><button data-do="who">Назад</button>`,
     'wide',
   );
 }
@@ -7806,7 +7833,7 @@ function home(on) {
   $('menu').innerHTML =
     `<div><div class="sign" role="heading" aria-level="1">Вкусный гриль</div><div id="mc" aria-hidden="true">${seats.map(g => `<div class="cat${rank(g) > 1 ? ' dressed' : ''}${worn(g)}"><i style="background-image:var(--${PIC[g]}1)"></i><b class="rose" style="${ROSE[g]}"></b>${hat(g)}</div>`).join('')}</div><button id="who" data-hush data-m="who"><i style="background-image:var(--${PIC[me.list[me.cur].a]}1)"></i>${esc(nameOf(me.cur))}</button>
  <p${store.bad ? ' style="display:block!important;margin:4px 0;color:var(--red)"' : hd ? ' class="hp"' : ''}>${store.bad ? NOROOM : hd ? `${hd.h.replace('!', '')}${hd.b ? ', ' + esc(hd.t) : ''}!` : 'Собирайте по три одинаковых шампура и кормите гостей'}</p><button class="go" data-m="play">${go ? 'Продолжить' : 'Играть'}<small>${titleOf(won(s) ? onward() : lv)}</small></button>
- ${go ? `<button id="ag" data-m="again">${lv === DAILY ? 'Уровень дня' : titleOf(lv)} с начала</button>` : ''}<div id="m2">${mb('levels', save.kid ? 'Детские' : 'Уровни', save.kid ? `${n1(save.kd)} из ${KIDS.length}` : `${n} из ${DAILY}`)}${mb('today', 'Сегодня', newMail() ? '<u>Письмо!</u>' : weekDone() > 2 && save.dl.includes(today()) ? 'Всё готово!' : `Задания: ${weekDone()} из 3`)}${mb('garden', 'Сад', hasGift() ? '<u>Подарок!</u>' : `${opened()} из ${DEC.length}`)}${mb('album', 'Альбом', newTale() || save.fresh.length || cafeN(points()) > (save.cfn | 0) || stkN() > (save.skn | 0) ? '<u>Новое!</u>' : 'Друзья, медали')}</div>
+ ${save.kid ? `<button id="ag" data-m="grown">К обычным уровням</button>` : go ? `<button id="ag" data-m="again">${lv === DAILY ? 'Уровень дня' : titleOf(lv)} с начала</button>` : ''}<div id="m2">${mb('levels', save.kid ? 'Детские' : 'Уровни', save.kid ? `${n1(save.kd)} из ${KIDS.length}` : `${n} из ${DAILY}`)}${mb('today', 'Сегодня', newMail() ? '<u>Письмо!</u>' : weekDone() > 2 && save.dl.includes(today()) ? 'Всё готово!' : `Задания: ${weekDone()} из 3`)}${mb('garden', 'Сад', hasGift() ? '<u>Подарок!</u>' : `${opened()} из ${DEC.length}`)}${mb('album', 'Альбом', newTale() || save.fresh.length || cafeN(points()) > (save.cfn | 0) || stkN() > (save.skn | 0) ? '<u>Новое!</u>' : 'Друзья, медали')}</div>
  <div id="mf"><button data-m="how">Как играть</button><button data-m="set">Настройки</button></div></div>`;
   $('menu').scrollTop = 0;
 }
@@ -7829,6 +7856,12 @@ $('menu').onclick = e => {
   if (m === 'play')
     return won(s) ? ask(onward()) : hist.length || lv >= DAILY ? (home(false), !busy && stuck(s) ? after(run) : 0) : ask(lv);
   if (m === 'again') return start(lv);
+  // после детских уровней «Играть» снова ведёт туда, где остановились в обычных
+  if (m === 'grown') {
+    save.kid = 0;
+    start(base());
+    return home(true);
+  }
   if (m === 'levels') {
     levels();
     return seek();

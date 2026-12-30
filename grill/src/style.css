@@ -2063,16 +2063,16 @@ p.big {
   pointer-events: none;
 }
 .hb {
-  left: 4%;
-  bottom: 39%;
+  left: 68%;
+  bottom: 45%;
   width: 20%;
   transform-origin: 50% 100%;
   animation: swing 3s ease-in-out infinite alternate;
 }
 .hc {
-  left: 50%;
-  bottom: 12.5%;
-  width: 15%;
+  left: 54.5%;
+  bottom: 10.3%;
+  width: 12%;
 }
 .hc ~ .gf {
   bottom: 25%;
@@ -3655,8 +3655,8 @@ dialog textarea {
 }
 .zs > em {
   position: absolute;
-  left: -12%;
-  right: -12%;
+  left: 0;
+  right: 0;
   bottom: 3%;
   aspect-ratio: 1;
   background: 50% 100%/100% no-repeat;
@@ -3961,4 +3961,27 @@ dialog #skb {
   dialog.feed > button {
     margin-bottom: 0;
   }
+}
+/* Друзья, которые ещё не пришли */
+dialog button i.qm,
+dialog .shut .cat i.qm {
+  display: grid;
+  place-items: center;
+  opacity: 1;
+  filter: none;
+  border-radius: 14px;
+  background: radial-gradient(#fff6e4, #f7dfbd);
+  color: #cf9a63;
+  font:
+    700 24px Text,
+    serif;
+  font-style: normal;
+}
+.pal .qm {
+  position: absolute;
+  inset: 2px;
+}
+dialog #tb i.qm {
+  display: grid;
+  font-size: 46px;
 }

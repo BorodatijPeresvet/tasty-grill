@@ -77,6 +77,6 @@ function tasks() {
   );
 }
 const party = () =>
-  ALL.filter(g => g < 6 || open(g))
+  ALL.filter(open)
     .map(g => `<i style="background-image:var(--f_${PIC[g]}1)">${wr(g, 1)}</i>`)
     .join('');

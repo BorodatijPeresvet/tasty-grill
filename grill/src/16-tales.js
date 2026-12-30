@@ -75,7 +75,7 @@ const told = g => rank(g) > 1,
 function tales() {
   hush();
   show(
-    `<h2>Альбом историй</h2><div id="tb" tabindex="0">${TALE.map((s, g) => (told(g) ? `<button data-tale="${g}"><i style="background-image:var(--t_${g})"></i><b>${s[0]}</b>${save.tl[g] ? '' : '<u>Новая!</u>'}</button>` : `<button disabled><i class="no" style="background-image:var(--${PIC[g]}0)"></i><b>${open(g) ? `Дружба: ${save.fr[g]} из ${STEP[1]}` : 'Кто это?'}</b></button>`)).join('')}</div><p><small>История откроется, когда гость станет близким другом</small></p>${bk()}`,
+    `<h2>Альбом историй</h2><div id="tb" tabindex="0">${TALE.map((s, g) => (told(g) ? `<button data-tale="${g}"><i style="background-image:var(--t_${g})"></i><b>${s[0]}</b>${save.tl[g] ? '' : '<u>Новая!</u>'}</button>` : `<button disabled>${open(g) ? `<i class="no" style="background-image:var(--${PIC[g]}0)"></i>` : QM}<b>${open(g) ? `Дружба: ${save.fr[g]} из ${STEP[1]}` : 'Кто это?'}</b></button>`)).join('')}</div><p><small>История откроется, когда гость станет близким другом</small></p>${bk()}`,
     'wide',
   );
 }

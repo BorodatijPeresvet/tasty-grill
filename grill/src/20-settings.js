@@ -106,9 +106,9 @@ function players() {
   );
 }
 function playerForm(add) {
-  form = { add, a: add ? me.list.length % 9 : me.list[me.cur].a };
+  form = { add, a: add ? me.list.length % 3 : me.list[me.cur].a };
   show(
-    `<h2>${add ? 'Новый игрок' : 'Ваше имя'}</h2><input id="pn" maxlength="14" autocomplete="off" aria-label="Имя" placeholder="Имя" value="${add ? '' : esc(me.list[me.cur].n)}"><div id="pv">${PIC.map((p, i) => `<button data-hush data-av="${i}" class="${i === form.a ? 'now' : ''}" aria-label="${WHO[i]}"><i style="background-image:var(--${p}1)"></i></button>`).join('')}</div><button class="go" data-do="savepl">${add ? 'Играть' : 'Сохранить'}</button><button data-do="who">Назад</button>`,
+    `<h2>${add ? 'Новый игрок' : 'Ваше имя'}</h2><input id="pn" maxlength="14" autocomplete="off" aria-label="Имя" placeholder="Имя" value="${add ? '' : esc(me.list[me.cur].n)}"><div id="pv">${PIC.map((p, i) => (open(i) || i === form.a ? `<button data-hush data-av="${i}" class="${i === form.a ? 'now' : ''}" aria-label="${WHO[i]}"><i style="background-image:var(--${p}1)"></i></button>` : `<button disabled aria-label="Ещё не пришёл">${QM}</button>`)).join('')}</div><button class="go" data-do="savepl">${add ? 'Играть' : 'Сохранить'}</button><button data-do="who">Назад</button>`,
     'wide',
   );
 }

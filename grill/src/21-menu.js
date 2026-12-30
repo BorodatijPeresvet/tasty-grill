@@ -34,7 +34,7 @@ function home(on) {
   $('menu').innerHTML =
     `<div><div class="sign" role="heading" aria-level="1">Вкусный гриль</div><div id="mc" aria-hidden="true">${seats.map(g => `<div class="cat${rank(g) > 1 ? ' dressed' : ''}${worn(g)}"><i style="background-image:var(--${PIC[g]}1)"></i><b class="rose" style="${ROSE[g]}"></b>${hat(g)}</div>`).join('')}</div><button id="who" data-hush data-m="who"><i style="background-image:var(--${PIC[me.list[me.cur].a]}1)"></i>${esc(nameOf(me.cur))}</button>
  <p${store.bad ? ' style="display:block!important;margin:4px 0;color:var(--red)"' : hd ? ' class="hp"' : ''}>${store.bad ? NOROOM : hd ? `${hd.h.replace('!', '')}${hd.b ? ', ' + esc(hd.t) : ''}!` : 'Собирайте по три одинаковых шампура и кормите гостей'}</p><button class="go" data-m="play">${go ? 'Продолжить' : 'Играть'}<small>${titleOf(won(s) ? onward() : lv)}</small></button>
- ${go ? `<button id="ag" data-m="again">${lv === DAILY ? 'Уровень дня' : titleOf(lv)} с начала</button>` : ''}<div id="m2">${mb('levels', save.kid ? 'Детские' : 'Уровни', save.kid ? `${n1(save.kd)} из ${KIDS.length}` : `${n} из ${DAILY}`)}${mb('today', 'Сегодня', newMail() ? '<u>Письмо!</u>' : weekDone() > 2 && save.dl.includes(today()) ? 'Всё готово!' : `Задания: ${weekDone()} из 3`)}${mb('garden', 'Сад', hasGift() ? '<u>Подарок!</u>' : `${opened()} из ${DEC.length}`)}${mb('album', 'Альбом', newTale() || save.fresh.length || cafeN(points()) > (save.cfn | 0) || stkN() > (save.skn | 0) ? '<u>Новое!</u>' : 'Друзья, медали')}</div>
+ ${save.kid ? `<button id="ag" data-m="grown">К обычным уровням</button>` : go ? `<button id="ag" data-m="again">${lv === DAILY ? 'Уровень дня' : titleOf(lv)} с начала</button>` : ''}<div id="m2">${mb('levels', save.kid ? 'Детские' : 'Уровни', save.kid ? `${n1(save.kd)} из ${KIDS.length}` : `${n} из ${DAILY}`)}${mb('today', 'Сегодня', newMail() ? '<u>Письмо!</u>' : weekDone() > 2 && save.dl.includes(today()) ? 'Всё готово!' : `Задания: ${weekDone()} из 3`)}${mb('garden', 'Сад', hasGift() ? '<u>Подарок!</u>' : `${opened()} из ${DEC.length}`)}${mb('album', 'Альбом', newTale() || save.fresh.length || cafeN(points()) > (save.cfn | 0) || stkN() > (save.skn | 0) ? '<u>Новое!</u>' : 'Друзья, медали')}</div>
  <div id="mf"><button data-m="how">Как играть</button><button data-m="set">Настройки</button></div></div>`;
   $('menu').scrollTop = 0;
 }
@@ -57,6 +57,12 @@ $('menu').onclick = e => {
   if (m === 'play')
     return won(s) ? ask(onward()) : hist.length || lv >= DAILY ? (home(false), !busy && stuck(s) ? after(run) : 0) : ask(lv);
   if (m === 'again') return start(lv);
+  // после детских уровней «Играть» снова ведёт туда, где остановились в обычных
+  if (m === 'grown') {
+    save.kid = 0;
+    start(base());
+    return home(true);
+  }
   if (m === 'levels') {
     levels();
     return seek();
