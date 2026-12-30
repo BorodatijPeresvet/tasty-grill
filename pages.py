@@ -8,7 +8,7 @@ h=h.replace(a,a+'''
 <meta name="robots" content="noindex"><meta name="theme-color" content="#f8eedb"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Вкусный гриль">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">''')
-h=h.replace('</script></body></html>',"</script><script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>")
+h=h.replace('</script></body></html>',"</script><script>if('serviceWorker'in navigator){const W=navigator.serviceWorker,had=!!W.controller;let fresh=false;const go=()=>{if(fresh&&(document.hidden||document.body.classList.contains('home')&&!document.querySelector('dialog[open]')))location.reload()};W.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(document.hidden)go();else r.update().catch(()=>{})})).catch(()=>{});W.addEventListener('controllerchange',()=>{if(had){fresh=true;go()}});document.addEventListener('click',()=>setTimeout(go,400))}</script></body></html>")
 s='Результат и имя видят те, кому открыт доступ к игре.'
 assert h.count(s)==1
 h=h.replace(s,'Сравните результаты с семьёй!')
