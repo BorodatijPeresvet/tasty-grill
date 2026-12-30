@@ -1,0 +1,221 @@
+// Главное меню и нажатия в окнах
+// ---------- Главное меню: открывается при запуске и кнопкой «Меню» во время игры, партия при этом не теряется
+const mb = (k, title, text) =>
+  `<button class="mb" data-m="${k}">${ICON[k] ? `<i class="si">${ICON[k]}</i>` : `<i style="background-image:var(--b_${k === 'how' ? 'hint' : k})"></i>`}<span><b>${title}</b><small>${text}</small></span></button>`;
+ICON.today = ICON.day;
+ICON.album = ICON.tales;
+// Два окна-раздела: из них открываются остальные, и «Назад» возвращает сюда
+let hub = '';
+const bk = () => (hub && isHome() ? `<button data-do="${hub}">Назад</button>` : '<button data-do="x">Закрыть</button>'),
+  newTale = () => save.fr.some((_, g) => told(g) && !save.tl[g]);
+const row = (k, title, text, pic) =>
+  `<button class="ar" data-do="${k}">${ICON[k] ? `<i class="si">${ICON[k]}</i>` : `<i style="background-image:var(--${pic || 'b_' + k})"></i>`}<span><b>${title}</b><small>${text}</small></span></button>`;
+function album() {
+  hub = 'album';
+  const T = (k, n, x, p) => row(k, n, x, p),
+    c = cafeN(points());
+  show(
+    `<h2>Альбом</h2><div id="al">${T('pals', 'Друзья', `${save.fr.filter((_, g) => rank(g)).length} из ${WHO.length}`)}${T('wear', 'Наряды', `${owned()} из ${WEAR.length}`, 'w_' + WEAR[0][1])}${T('tales', 'Истории', newTale() ? '<u>Новая!</u>' : `${n1(save.tl)} из ${TALE.length}`)}${T('mail', 'Письма', newMail() ? '<u>Новое!</u>' : `${n1(save.ml) + save.pl.length}`, 'l_shut')}${T('cafe', 'Моё кафе', c > (save.cfn | 0) ? '<u>Новое!</u>' : `${c} из ${CAFEALL}`, 'grill1')}${T('stick', 'Наклейки', stkN() > (save.skn | 0) ? '<u>Новая!</u>' : `${stkN()} из ${STK.length}`, 'f_bunny1')}${T('book', 'Рецепты', `${n1(save.eat)} из ${DISH.length}`)}${T('feats', 'Медали', save.fresh.length ? `<u>Новое: ${save.fresh.length}</u>` : `${sum(medals())} из ${ALLMED}`)}</div><button data-do="x">Закрыть</button>`,
+    'wide',
+  );
+}
+const isHome = () => document.body.classList.contains('home');
+function home(on) {
+  $('menu').classList.toggle('still', on && isHome());
+  document.body.classList.toggle('home', on);
+  document.body.classList.toggle('fest', !on && fest(lv));
+  if (!on) return;
+  post();
+  const hd = holiday();
+  document.body.classList.toggle('hol', !!hd);
+  log('меню');
+  const n = save.done.slice(0, DAILY).filter(Boolean).length,
+    go = hist.length && !won(s);
+  $('menu').innerHTML =
+    `<div><div class="sign" role="heading" aria-level="1">Вкусный гриль</div><div id="mc" aria-hidden="true">${seats.map(g => `<div class="cat${rank(g) > 1 ? ' dressed' : ''}${worn(g)}"><i style="background-image:var(--${PIC[g]}1)"></i><b class="rose" style="${ROSE[g]}"></b>${hat(g)}</div>`).join('')}</div><button id="who" data-hush data-m="who"><i style="background-image:var(--${PIC[me.list[me.cur].a]}1)"></i>${esc(nameOf(me.cur))}</button>
+ <p${store.bad ? ' style="display:block!important;margin:4px 0;color:var(--red)"' : hd ? ' class="hp"' : ''}>${store.bad ? NOROOM : hd ? `${hd.h.replace('!', '')}${hd.b ? ', ' + esc(hd.t) : ''}!` : 'Собирайте по три одинаковых шампура и кормите гостей'}</p><button class="go" data-m="play">${go ? 'Продолжить' : 'Играть'}<small>${titleOf(won(s) ? nextOf(lv) : lv)}</small></button>
+ ${go ? `<button id="ag" data-m="again">${lv === DAILY ? 'Уровень дня' : titleOf(lv)} с начала</button>` : ''}<div id="m2">${mb('levels', save.kid ? 'Детские' : 'Уровни', save.kid ? `${n1(save.kd)} из ${KIDS.length}` : `${n} из ${DAILY}`)}${mb('today', 'Сегодня', newMail() ? '<u>Письмо!</u>' : weekDone() > 2 && save.dl.includes(today()) ? 'Всё готово!' : `Задания: ${weekDone()} из 3`)}${mb('garden', 'Сад', hasGift() ? '<u>Подарок!</u>' : `${opened()} из ${DEC.length}`)}${mb('album', 'Альбом', newTale() || save.fresh.length || cafeN(points()) > (save.cfn | 0) || stkN() > (save.skn | 0) ? '<u>Новое!</u>' : 'Друзья, медали')}</div>
+ <div id="mf"><button data-m="how">Как играть</button><button data-m="set">Настройки</button></div></div>`;
+  $('menu').scrollTop = 0;
+}
+const how = () =>
+  show(
+    `<h2>Как играть</h2><button class="go" data-ls="all">Пройти обучение<small>5 коротких уроков</small></button><div id="how" tabindex="0"><div><i style="background-image:var(--g1)"></i><span><b>Соберите тройку.</b> Перетащите шампур на свободное место другого гриля или коснитесь его, а потом места. Три одинаковых поджарятся и уйдут к гостям.<br><button data-ls="0">Показать</button></span></div>
+<div><span class="tray"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M6 1l5 6H8v6H4V7H1Z"/></svg></span><span><b>Следите за лотком.</b> Под грилем лежит следующий ряд. Он выедет, когда гриль опустеет.<br><button data-ls="1">Показать</button></span></div>
+<div><i style="background-image:var(--cat2)"></i><span><b>Выполняйте заказы.</b> Над гостем видно, чего он хочет. За заказ дают сердечко, и гость становится другом.<br><button data-ls="2">Показать</button></span></div>
+<div>${$('spice').firstChild.outerHTML}<span><b>Берегите приправу.</b> 5 сердечек дают одну. Нажмите на неё, потом на продукт: сразу соберётся тройка.<br><button data-ls="3">Показать</button></span></div>
+<div><i style="background-image:var(--b_undo)"></i><span><b>Звёзды и ходы.</b> Меньше ходов — больше звёзд, счётчик под гостями. Приправа и новый гриль тоже считаются ходом.</span></div><div><i style="background-image:var(--b_hint)"></i><span><b>Нет места?</b> Отмените ход, возьмите подсказку или поставьте ещё один гриль. Времени сколько угодно.<br><button data-ls="4">Показать</button></span></div>
+<div>${LID}<span><b>Крышка и лёд.</b> Встречаются после 50 уровня. Крышка откроется, когда вы соберёте любую тройку, лёд растает после двух.<br><button data-ls="5">Показать</button></span></div></div><button data-do="x">Понятно</button>`,
+    'wide',
+  );
+$('menu').onclick = e => {
+  const m = e.target.closest('button')?.dataset.m;
+  if (!m) return;
+  hub = '';
+  if (m === 'album') return album();
+  if (m === 'today') return tasks();
+  if (m === 'play')
+    return won(s) ? ask(nextOf(lv)) : hist.length || lv >= DAILY ? (home(false), !busy && stuck(s) ? after(run) : 0) : ask(lv);
+  if (m === 'again') return start(lv);
+  if (m === 'levels') {
+    levels();
+    return seek();
+  }
+  if (m === 'how') return how();
+  if (m === 'garden') return garden(false, 0);
+  if (m === 'set') return settings();
+  if (m === 'who') return players();
+};
+$('pickLv').onclick = () => home(true);
+$('sm').onclick = () => busy || brief(true);
+$('hs').onclick = () => say(`До приправы: ${count(5 - save.hearts, 'сердечко', 'сердечка', 'сердечек')}`);
+const seek = () => $('lv').querySelector('.now')?.scrollIntoView({ block: 'center' });
+$('dlg').onclick = e => {
+  const q = e.target.closest('button');
+  if (!q) return;
+  const d = q.dataset;
+  if (d.do === 'levels') {
+    levels();
+    return seek();
+  }
+  if (d.do === 'pals') return pals();
+  if (d.do === 'album') return album();
+  if (d.do === 'cafe') return cafe();
+  if (d.cf) {
+    save.cafe = { ...save.cafe, [d.cf[0]]: +d.cf[1] };
+    store(1);
+    deco();
+    chime([784, 988, 1319]);
+    const y = $('cf').scrollTop;
+    cafe();
+    $('cf').scrollTop = y;
+    return;
+  }
+  if (d.do === 'stick') return stick();
+  if (d.sk !== undefined) {
+    if (save.stk.length < 60) save.stk.push([+d.sk, 30 + Math.random() * 40, 35 + Math.random() * 30, 26]);
+    save.stkT = Date.now();
+    store(1);
+    chime([988]);
+    const x = $('sk').scrollLeft;
+    stick();
+    $('sk').scrollLeft = x;
+    return;
+  }
+  if (d.do === 'skclr') {
+    save.stk = [];
+    save.stkT = Date.now();
+    store(1);
+    return stick();
+  }
+  if (d.do === 'mail') return mail();
+  if (d.ml !== undefined) return letter(+d.ml);
+  if (d.pm !== undefined) return letter(+d.pm, true);
+  if (d.pdel !== undefined) {
+    const m = save.pl.splice(+d.pdel, 1)[0];
+    if (m) save.plx = save.plx.concat([[idOf(m), Date.now()]]).slice(-60);
+    store(1);
+    return mail();
+  }
+  if (d.do === 'write') return write();
+  if (d.do === 'seal') return seal();
+  if (d.do === 'pshare') return pshare();
+  if (d.do === 'code') return enterCode();
+  if (d.do === 'carry') return carry();
+  if (d.do === 'mout') return moveOut();
+  if (d.do === 'min') return takeCode($('ci').value);
+  if (d.do === 'mmerge') return mergeIn();
+  if (d.md) return modeInfo(+d.md);
+  if (d.do === 'out') {
+    $('dlg').close();
+    run++;
+    F.over = false;
+    return boot();
+  }
+  if (d.do === 'free') {
+    $('dlg').close();
+    return free();
+  }
+  if (d.do === 'today') return tasks();
+  if (d.do === 'bgs') return bgs();
+  if (d.lvk !== undefined) {
+    levels(+d.lvk);
+    return seek();
+  }
+  if (d.do === 'bug') return problem();
+  if (d.do === 'copy') return copyLog();
+  if (d.do === 'day') return dayInfo();
+  if (d.do === 'book') return book();
+  if (d.do === 'garden') return garden(false, isHome() && hub ? 0 : undefined);
+  if (d.do === 'feats') return feats();
+  if (d.do === 'who') return players();
+  if (d.do === 'set') return settings();
+  if (d.do === 'anew') return anew();
+  if (d.do === 'wipe') {
+    $('dlg').close();
+    wipe();
+    return store(1);
+  }
+  if (d.pg !== undefined) return garden(false, +d.pg);
+  if (d.do === 'tales') return tales();
+  if (d.tale !== undefined) return tale(+d.tale, +d.pt || 0);
+  if (d.do === 'read') return speak(TALE[tale.g][1 + tale.i], 1);
+  if (d.do === 'fam') return family();
+  if (d.do === 'addfam') return addFam();
+  if (d.fd !== undefined) {
+    me.fam.splice(+d.fd, 1);
+    return saveFam();
+  }
+  if (d.do === 'addpl') return playerForm(true);
+  if (d.do === 'edpl') return playerForm(false);
+  if (d.do === 'savepl') return savePlayer();
+  if (d.pl !== undefined) {
+    $('dlg').close();
+    return +d.pl === me.cur ? 0 : switchTo(+d.pl);
+  }
+  if (d.av !== undefined) {
+    form.a = +d.av;
+    $('pv')
+      .querySelectorAll('button')
+      .forEach((x, i) => x.classList.toggle('now', i === form.a));
+    return;
+  }
+  if (d.do === 'wear') return wardrobe();
+  if (d.wg !== undefined) return wardrobe(+d.wg);
+  if (d.w !== undefined) {
+    save.wear[who] = +d.w;
+    store(1);
+    look();
+    if (+d.w) chime([784, 988, 1319]);
+    return wardrobe();
+  }
+  if (d.do === 'gift') return openGift(q);
+  if (d.do === 'edit') return arrange();
+  if (d.do === 'reset') {
+    save.pos = {};
+    store(1);
+    return garden();
+  }
+  if (d.do === 'photo') return photo();
+  if (d.do === 'send') return sendPhoto();
+  if (d.pal && garden.edit) return;
+  if (d.pal) return petPal(q);
+  if (d.dish) return book(+d.dish);
+  if (d.set) return setting(d.set);
+  if (d.mood !== undefined) {
+    save.mood = +d.mood;
+    save.winOwn = save.mood > 3 ? 1 : 0;
+    store(1);
+    look();
+    return bgs();
+  }
+  if (d.go === undefined && !d.do) return;
+  $('dlg').close();
+  if (isHome()) home(true);
+  if (d.do === 'x' && won(s) && !isHome() && !school) return ask(nextOf(lv));
+  if (d.do === 'undo') rewind();
+  if (d.do === 'more') more();
+  if (d.do === 'spice') setSpice(true);
+  if (d.go !== undefined) +d.go === lv && hist.length ? start(lv) : ask(+d.go);
+};
+addEventListener('resize', size);
