@@ -29,67 +29,39 @@
     })();
     const docOf = n => db.doc(`data/users/${id}/grill${n ? n + 1 : ''}`);
     let ref = docOf(me.cur);
-    const absorb = R => {
-      if (school) leave();
-      const rr = +R.rs || 0,
-        rs = +save.rs || 0;
-      if (rr < rs) return;
-      if (rr > rs) {
-        $('dlg').close();
-        wipe(rr);
-        save.t = 0;
-      }
-      save.school = Math.max(save.school | 0, R.school | 0);
-      save.lid = save.lid || R.lid | 0;
-      const atHome = isHome(),
-        newer = (+R.t || 0) > (+save.t || 0);
-      const done = [];
-      for (let i = 0; i < DAILY; i++) if (save.done[i] || R.done?.[i]) done[i] = 1;
-      save.done = done;
-      save.fr = save.fr.map((n, i) => Math.max(n, +R.fr?.[i] || 0));
-      mergeNew(R, newer, true);
-      save.tl = ALL.map(i => (save.tl[i] || R.tl?.[i] ? 1 : 0));
-      for (const k of ['st', 'kd', 'eat']) save[k] = save[k].map((n, i) => Math.max(n, +R[k]?.[i] || 0));
-      if (Array.isArray(R.dl)) save.dl = save.dl.concat(R.dl);
-      tidy();
-      if (R.day && (R.day > save.day || (R.day === save.day && (!save.best || R.best < save.best)))) {
-        save.day = '' + R.day;
-        save.best = +R.best || 0;
-      }
-      if (newer) {
-        log('облако', { m: 'взят прогресс с другого устройства' });
-        save.hearts = Math.min(4, R.hearts | 0);
-        save.spice = Math.min(9, R.spice | 0);
-        if (R.sea === save.sea || !save.sea) save.mood = R.mood | 0;
-        if (Array.isArray(R.wear)) save.wear = ALL.map(i => +R.wear[i] || 0);
-        if (R.pos && typeof R.pos === 'object') save.pos = cleanPos(R.pos);
-        save.t = +R.t;
-        if (!hist.length && !busy && lv < DAILY && !$('dlg').open && (R.lv | 0) !== lv) start(Math.min(R.lv | 0, DAILY - 1));
-      }
-      if (R.gift > save.gift) save.gift = '' + R.gift;
-      if (R.hol > save.hol) save.hol = '' + R.hol;
-      save.wkn = Math.max(save.wkn | 0, R.wkn | 0);
-      if (
-        R.wk &&
-        Array.isArray(R.wk.t) &&
-        (!save.wk || R.wk.k > save.wk.k || (R.wk.k === save.wk.k && sum(R.wk.p || []) > sum(save.wk.p)))
-      )
-        save.wk = JSON.parse(JSON.stringify(R.wk));
-      if (Array.isArray(R.fam) && R.ft > me.ft) {
-        me.fam = famOk(R.fam);
-        me.ft = +R.ft;
-        keepWho();
+    // Имя и праздники семьи живут в списке игроков, поэтому берутся отдельно
+    const adopt = (r, newer) => {
+      if (r.fam && r.ft > me.ft) {
+        me.fam = r.fam;
+        me.ft = r.ft;
       }
       save.fam = me.fam;
       save.ft = me.ft;
-      if (R.nm && (newer || !me.list[me.cur].n)) {
-        me.list[me.cur] = { n: ('' + R.nm).slice(0, 14), a: Math.min(8, Math.max(0, R.av | 0)) };
-        save.nm = me.list[me.cur].n;
-        save.av = me.list[me.cur].a;
-        keepWho();
+      if (r.nm && (newer || !me.list[me.cur].n)) {
+        save.nm = r.nm;
+        save.av = r.av || 0;
+        me.list[me.cur] = { n: save.nm, a: save.av };
       }
-      save.med = medals();
-      lift(R, newer ? save.spice : 0);
+      keepWho();
+    };
+    const absorb = raw => {
+      if (school) leave();
+      const r = cleanSave(raw),
+        rs = r.rs || 0;
+      if (rs < save.rs) return;
+      if (rs > save.rs) {
+        $('dlg').close();
+        wipe(rs);
+        save.t = 0;
+      }
+      const atHome = isHome(),
+        newer = (r.t || 0) > save.t;
+      mergeSave(r, { cloud: true, newer });
+      adopt(r, newer);
+      if (newer) {
+        log('облако', { m: 'взят прогресс с другого устройства' });
+        if (!hist.length && !busy && lv < DAILY && !$('dlg').open && r.lv !== undefined && r.lv !== lv) start(r.lv);
+      }
       look();
       meters();
       if (atHome) home(true);
@@ -144,10 +116,7 @@
           setTimeout(() => cloudSave(), 4000);
           return;
         }
-        const v = JSON.parse(JSON.stringify(save));
-        v.done = Array.from({ length: DAILY }, (_, i) => (save.done[i] ? 1 : 0));
-        v.t = v.t || 0;
-        v.by = ME;
+        const v = { ...copy(save), by: ME };
         await to.set(v);
       } catch (e) {
         log('облако', { m: 'не сохранилось: ' + (e?.message || e) });

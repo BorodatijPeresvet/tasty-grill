@@ -1,26 +1,12 @@
 // Загрузка и запись прогресса, звёзды, общее состояние партии
-const list = (a, n) => Array.from({ length: n }, (_, i) => +a?.[i] || 0),
-  tidy = () => {
-    save.st = list(save.st, DAILY).map((n, i) => Math.max(n, save.done[i] ? 1 : 0));
-    save.kd = list(save.kd, KIDS.length);
-    save.eat = list(save.eat, NAMES.length);
-    save.dl = [...new Set(Array.isArray(save.dl) ? save.dl : [])].map(String).sort().slice(-120);
-  };
 function load() {
   save = newSave();
   try {
-    Object.assign(save, JSON.parse(localStorage.getItem(keyOf('tasty-grill')) || '{}'));
+    // незнакомые поля (их могла записать версия новее) не трогаем
+    const raw = obj(JSON.parse(localStorage.getItem(keyOf('tasty-grill')) || '{}'));
+    Object.assign(save, raw, cleanSave(raw));
   } catch (e) {}
-  save.fr = ALL.map(i => +save.fr?.[i] || 0);
-  save.tl = ALL.map(i => (save.tl?.[i] ? 1 : 0));
-  if (!Array.isArray(save.done)) save.done = [];
-  save.wear = ALL.map(i => +save.wear?.[i] || 0);
-  if (!save.pos || typeof save.pos !== 'object') save.pos = {};
-  tidy();
-  if (!Array.isArray(save.stk)) save.stk = [];
-  if (!Array.isArray(save.pl)) save.pl = [];
-  if (!Array.isArray(save.plx)) save.plx = [];
-  if (!Array.isArray(save.ml)) save.ml = [];
+  settleSave();
   // Зима (15 декабря — 14 января), лето и осень включаются сами, один раз за сезон. Чужой выбор не трогаем
   const d = new Date(),
     k = (d.getMonth() + 1) * 100 + d.getDate(),

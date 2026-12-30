@@ -210,7 +210,7 @@ async function after(me, t0 = 0, mv, quiet) {
       }
       if (!save.dl.includes(daily.d)) {
         save.dl.push(daily.d);
-        tidy();
+        save.dl = cleanDays(save.dl);
         step('day');
         const n = streak(),
           k = n % 7 === 0 ? 2 : n % 3 === 0 ? 1 : 0;
@@ -379,24 +379,10 @@ function undo() {
     s = h.s;
     extra = h.extra;
     ({ order, gap, got } = h);
-    save.hearts = h.hearts;
-    save.spice = h.spice;
-    if (h.fr) {
-      save.fr = ALL.map(i => h.fr[i] || 0);
-      save.mood = h.mood;
-      news = h.news;
-    }
-    if (h.eat) save.eat = h.eat.slice();
+    backUndo(h);
+    if (h.news) news = h.news;
     big = !!h.big;
-    if (h.bn !== undefined) save.big = h.bn;
     if (h.d2) [D2[0], D2[1]] = h.d2;
-    if (h.wk) {
-      const w = JSON.parse(h.wk);
-      if (w && save.wk && w.k === save.wk.k) {
-        save.wk = w;
-        save.wkn = h.wkn;
-      }
-    }
     look();
     store(1);
     mode = false;

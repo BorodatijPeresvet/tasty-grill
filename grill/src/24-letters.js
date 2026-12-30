@@ -1,25 +1,5 @@
 // Письма, коды, слияние прогресса
 // ---------- Письма от друзей: раз в два дня, и личные письма по коду
-const LET = [
-  [0, 'Привет! Сегодня поймал солнечного зайчика. Он тёплый и пахнет лососем. Приходи, покажу!'],
-  [1, 'Я сижу в тёплой воде и думаю о хорошем. О тебе, например. Не спеши сегодня никуда.'],
-  [2, 'Я посадила морковку, а выросла ромашка. Так даже красивее! Собрала для тебя букет.'],
-  [0, 'Мурр. Проверил: на твоём стуле спать удобнее всего. Возвращайся скорее, я его согрел.'],
-  [3, 'Нашёл в лесу самый рыжий листик на свете. Почти как мой хвост. Дарю!'],
-  [1, 'Кукуруза сегодня вышла золотая. Без тебя бы так не получилось. Спасибо, что ты есть.'],
-  [4, 'Пф-пф! Это я не сержусь, это я радуюсь. Клубника удалась!'],
-  [2, 'Если вдруг грустно, представь, что я держу тебя за руку. Лапки у меня мягкие.'],
-  [5, 'Гав! Я выучил новое слово: «друг». Сразу подумал о тебе!'],
-  [3, 'Устроил вечером чай с малиной. Одну чашку поставил для тебя, она ещё тёплая.'],
-  [6, 'Ночью было так тихо, что я услышал, как растут звёзды. Угу, честно. Одна точно твоя.'],
-  [0, 'Сегодня день ничегонеделания. Я его только что придумал. Присоединяйся!'],
-  [7, 'У нас на льдине ветрено, зато весело! Прокатился на животе и помахал тебе крылом.'],
-  [4, 'Я связал шарфик. Вышел коротковат, зато с любовью. Носи на здоровье!'],
-  [8, 'Облака сегодня похожи на меня. Бе-е-е! Посмотри в окошко и улыбнись.'],
-  [1, 'Всё получится. А если не сразу, то сначала перекус, потом ещё раз.'],
-  [5, 'Закопал косточку на счастье. Забыл где. Значит, счастье теперь везде!'],
-  [2, 'Утром на арке расцвела новая роза. Мы решили назвать её в твою честь.'],
-];
 const FROM = ['Кот', 'Капибара', 'Зайка', 'Панда', 'Ёжик', 'Щенок', 'Совёнок', 'Пингвин', 'Овечка'],
   newMail = () => save.pl.filter(m => !m.r).length + (save.mu ? 1 : 0);
 function post() {
@@ -160,36 +140,8 @@ async function seal() {
   );
 }
 const moveOut = async () => {
-  const v = {};
-  for (const k of [
-    'done',
-    'st',
-    'kd',
-    'fr',
-    'eat',
-    'tl',
-    'dl',
-    'spice',
-    'hearts',
-    'wkn',
-    'big',
-    'fst',
-    'stk',
-    'cafe',
-    'ml',
-    'wear',
-    'pos',
-    'lv',
-    'kl',
-    'win',
-    'school',
-    'lid',
-    'nm',
-    'av',
-  ])
-    v[k] = save[k];
   sealed(
-    await pack({ k: 'p', s: v }),
+    await pack({ k: 'p', s: part(save, 'code') }),
     'Код прогресса',
     'Откройте на другом телефоне или вставьте в «Настройки → Перенести прогресс». Здесь всё останется как есть',
   );
@@ -220,11 +172,12 @@ async function takeCode(x) {
     return true;
   }
   if (o?.k === 'p' && o.s && typeof o.s === 'object') {
-    guestSave = o.s;
-    const d = list(o.s.done, DAILY).filter(Boolean).length,
-      z = sum(list(o.s.st, DAILY)) + list(o.s.kd, KIDS.length).filter(Boolean).length;
+    const his = cleanSave(part(o.s, 'code'));
+    guestSave = his;
+    const d = n1(his.done || []),
+      z = sum(his.st || []) + n1(his.kd || []);
     show(
-      `<h2>Нашёлся прогресс!</h2><p><b>${esc(('' + (o.s.nm || 'Игрок')).slice(0, 14))}</b>: ${count(d, 'уровень', 'уровня', 'уровней')}, ${count(z, 'звезда', 'звезды', 'звёзд')}</p><p>Добавить его к игроку <b>${esc(nameOf(me.cur))}</b>? Ничего не пропадёт, останется лучшее из двух</p><button class="go" data-do="mmerge">Добавить</button><button data-do="x">Не надо</button>`,
+      `<h2>Нашёлся прогресс!</h2><p><b>${esc(his.nm || 'Игрок')}</b>: ${count(d, 'уровень', 'уровня', 'уровней')}, ${count(z, 'звезда', 'звезды', 'звёзд')}</p><p>Добавить его к игроку <b>${esc(nameOf(me.cur))}</b>? Ничего не пропадёт, останется лучшее из двух</p><button class="go" data-do="mmerge">Добавить</button><button data-do="x">Не надо</button>`,
       'wide',
     );
     return true;
@@ -237,103 +190,11 @@ async function takeCode(x) {
         : 'Не получилось прочитать код. Скопируйте его целиком';
   return false;
 }
-// Лучшее из двух: числа чистятся, чужой текст внутрь не попадает
-const lim9 = (x, m) => Math.min(m, Math.max(0, +x || 0)) | 0,
-  pairs = a =>
-    (Array.isArray(a) ? a : [])
-      .filter(Array.isArray)
-      .map(([k, x, y, z]) => [lim9(k, 99), +x || 0, +y || 0, Math.max(10, lim9(z, 60))])
-      .filter(q => q[0] < STK.length)
-      .slice(0, 60);
-// Удалённое письмо помнится отметкой со временем: из облака оно не вернётся, но прислать его заново можно
-const idOf = m => m.t + '\n' + m.f,
-  gone = () => {
-    const X = new Map(save.plx);
-    save.pl = save.pl.filter(m => !(X.get(idOf(m)) >= (m.a || 0)));
-  },
-  cleanX = a =>
-    (Array.isArray(a) ? a : [])
-      .filter(x => Array.isArray(x) && typeof x[0] === 'string' && x[1] > 0)
-      .map(x => [x[0].slice(0, 330), +x[1]]);
-const cleanPos = o =>
-  Object.fromEntries(
-    Object.entries(o && typeof o === 'object' ? o : {})
-      .filter(
-        ([k, v]) => (k in SPOT || /^p[0-8]$/.test(k)) && Array.isArray(v) && v.slice(0, 2).every(Number.isFinite) && v.length > 1,
-      )
-      .map(([k, v]) => [k, [Math.min(130, Math.max(-60, v[0])), Math.min(46, Math.max(0, v[1]))]]),
-  );
-// Пришедший прогресс поднимает и снимки ходов, иначе отмена вернула бы старые значения
-const lift = (R, sp) => {
-  const up = (a, b) => a.map((x, i) => Math.max(x, lim9(b?.[i], 9999)));
-  for (const h of hist) {
-    if (h.fr) h.fr = up(h.fr, R.fr);
-    if (h.eat) h.eat = up(h.eat, R.eat);
-    h.spice = Math.max(h.spice, sp);
-    h.bn = Math.max(h.bn | 0, lim9(R.big, 9999));
-    h.wkn = Math.max(h.wkn | 0, lim9(R.wkn, 999));
-  }
-  keepGame.k = '';
-  if (hist.length) keepGame();
-};
-function mergeNew(R, newer, cloud) {
-  save.fst = Math.max(save.fst | 0, lim9(R.fst, 999));
-  save.big = Math.max(save.big | 0, lim9(R.big, 9999));
-  save.ml = LET.map((_, i) => (save.ml[i] || R.ml?.[i] ? 1 : 0));
-  if (save.mu && save.ml[save.mu - 1]) save.mu = 0;
-  if (R.md > save.md && /^[\d-]{8,10}$/.test(R.md)) save.md = R.md;
-  if (Array.isArray(R.pl))
-    for (const m of R.pl.slice(0, 20))
-      if (m && typeof m.t === 'string' && typeof m.f === 'string') {
-        const o = save.pl.find(q => q.t === m.t && q.f === m.f);
-        if (o) {
-          o.r = o.r || m.r ? 1 : 0;
-          o.a = Math.max(o.a || 0, +m.a || 0);
-        } else if (save.pl.length < 20) save.pl.push({ t: m.t.slice(0, 300), f: m.f.slice(0, 20), r: m.r ? 1 : 0, a: +m.a || 0 });
-      }
-  {
-    const X = new Map();
-    for (const [k, v] of cleanX(save.plx).concat(cleanX(R.plx))) X.set(k, Math.max(v, X.get(k) || 0));
-    save.plx = [...X].slice(-60);
-    gone();
-  }
-  if (Array.isArray(R.stk) && ((cloud && (+R.stkT || 0) > (+save.stkT || 0)) || (!save.stk.length && !save.stkT))) {
-    save.stk = pairs(R.stk);
-    save.stkT = +R.stkT || 0;
-  }
-  if ((newer || !save.cafe) && R.cafe && typeof R.cafe === 'object')
-    save.cafe = { g: lim9(R.cafe.g, 4), c: lim9(R.cafe.c, 3), r: lim9(R.cafe.r, 3), p: lim9(R.cafe.p, 3) };
-  deco();
-}
 function mergeIn() {
   const R = guestSave;
   guestSave = null;
   if (!R) return;
-  const d = list(R.done, DAILY);
-  for (let i = 0; i < DAILY; i++) if (d[i]) save.done[i] = 1;
-  for (const [k, n, m] of [
-    ['st', DAILY, 3],
-    ['kd', KIDS.length, 1],
-    ['eat', NAMES.length, 9999],
-    ['fr', 9, 9999],
-    ['tl', 9, 1],
-  ]) {
-    const r = list(R[k], n);
-    save[k] = list(save[k], n).map((x, i) => Math.max(x, lim9(r[i], m)));
-  }
-  if (Array.isArray(R.dl)) save.dl = save.dl.concat(R.dl.filter(x => /^\d{4}-\d\d?-\d\d?$/.test(x)));
-  tidy();
-  save.spice = Math.max(save.spice, lim9(R.spice, 9));
-  save.wkn = Math.max(save.wkn | 0, lim9(R.wkn, 999));
-  save.lv = Math.max(save.lv | 0, lim9(R.lv, DAILY - 1));
-  save.kl = Math.max(save.kl | 0, lim9(R.kl, KIDS.length - 1));
-  save.school = Math.max(save.school | 0, lim9(R.school, 2));
-  save.lid = save.lid || lim9(R.lid, 1);
-  save.wear = ALL.map(i => save.wear[i] || lim9(R.wear?.[i], WEAR.length));
-  mergeNew(R, false);
-  if (!Object.keys(save.pos).length) save.pos = cleanPos(R.pos);
-  save.med = medals();
-  lift(R, save.spice);
+  mergeSave(R, {});
   log('прогресс перенесён', {});
   store(1);
   look();

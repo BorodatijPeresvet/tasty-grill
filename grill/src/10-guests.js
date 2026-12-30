@@ -37,21 +37,14 @@ function meters() {
 // Большой заказ: сразу три разных блюда (all), q — что ещё не подано
 const has = (o, k) => !!o && (o.sq ? o.q[0] === k : o.q ? o.q.includes(k) : o.k === k);
 const snap = () => ({
+  ...keepUndo(),
   s: clone(s),
   extra,
   order: order.slice(),
   gap: gap.slice(),
   got,
-  hearts: save.hearts,
-  spice: save.spice,
-  fr: save.fr.slice(),
-  mood: save.mood,
   news: news.slice(),
-  eat: save.eat.slice(),
   big,
-  bn: save.big | 0,
-  wk: JSON.stringify(save.wk),
-  wkn: save.wkn | 0,
   d2: D2.slice(),
 });
 const rank = g => STEP.filter(n => save.fr[g] >= n).length;

@@ -3798,7 +3798,7 @@ function solve(s, tries) {
 
 // Журнал: касания, ходы, ошибки
 // ---------- Журнал для проверки игры: касания, ходы, расклады, окошки, ошибки. С аккаунтом уходят владельцу игры, без аккаунта копятся на устройстве, и их можно отправить кнопкой.
-const LOG = { v: '2026-12-30T13:05', sid: '', part: 0, ev: [], size: 0, dirty: false, send: null, ok: null, t0: Date.now() };
+const LOG = { v: '2026-12-30T13:29', sid: '', part: 0, ev: [], size: 0, dirty: false, send: null, ok: null, t0: Date.now() };
 {
   const d = new Date(),
     z = n => String(n).padStart(2, '0');
@@ -3983,61 +3983,6 @@ const ACC = [
   'киви',
   'кокос',
 ];
-const newSave = () => ({
-  lv: 0,
-  done: [],
-  mute: false,
-  hearts: 0,
-  spice: 1,
-  fr: [0, 0, 0, 0, 0, 0, 0, 0, 0],
-  tl: [],
-  mood: 0,
-  day: '',
-  best: 0,
-  st: [],
-  kid: 0,
-  kl: 0,
-  kd: [],
-  dl: [],
-  eat: [],
-  win: 0,
-  gd: 0,
-  med: null,
-  fresh: [],
-  gift: '',
-  pos: {},
-  wear: [0, 0, 0, 0, 0, 0, 0, 0, 0],
-  sea: '',
-  wk: null,
-  wkn: 0,
-  hol: '',
-  fam: null,
-  ft: 0,
-  big: 0,
-  photo: 0,
-  nm: '',
-  av: 0,
-  music: true,
-  vib: true,
-  voice: true,
-  brief: true,
-  school: 0,
-  lid: 0,
-  rs: 0,
-  fst: 0,
-  fsd: '',
-  stk: [],
-  skn: 0,
-  cafe: null,
-  cfn: 0,
-  ml: [],
-  mu: 0,
-  md: '',
-  pl: [],
-  plx: [],
-  stkT: 0,
-  fl: null,
-});
 // Игроки на одном устройстве: у каждого свои уровни, звёзды, сад и начатая партия
 const WHOKEY = 'tasty-grill-who',
   me = { cur: 0, list: [{ n: '', a: 0 }], fam: [], ft: 0 },
@@ -4063,7 +4008,7 @@ const keyOf = (k, n = me.cur) => k + (n ? '-p' + (n + 1) : ''),
   },
   esc = x => ('' + x).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`),
   nameOf = n => me.list[n]?.n || 'Игрок ' + (n + 1);
-let save = newSave();
+let save;
 const PAR = [[3,4],[6,10],[14,21],[19,29],[22,32],[27,40],[33,49],[31,45],[36,52],[37,54],[28,41],[39,56],[39,57],[40,56],[41,59],[33,47],[38,54],[40,57],[42,59],[48,67],[37,52],[48,67],[46,65],[47,66],[50,70],[38,55],[49,70],[51,70],[52,71],[53,74],[35,52],[48,66],[51,70],[52,72],[48,69],[36,52],[52,72],[54,76],[54,76],[55,77],[42,61],[55,76],[63,86],[60,84],[59,82],[49,69],[58,81],[59,84],[60,84],[63,87],[34,49],[45,62],[49,70],[50,70],[60,82],[38,55],[47,67],[50,70],[55,76],[61,84],[34,50],[50,70],[48,69],[51,72],[57,79],[37,54],[47,66],[45,64],[49,70],[56,79],[36,51],[49,69],[47,67],[49,70],[57,80],[39,55],[49,69],[42,60],[53,75],[55,77],[35,52],[48,67],[46,66],[49,69],[59,82],[38,54],[48,69],[49,67],[55,76],[62,86],[39,55],[52,74],[50,70],[59,81],[64,89],[41,57],[47,67],[51,72],[56,77],[65,91],[37,54],[53,74],[43,61],[55,77],[59,81],[34,50],[42,61],[47,67],[52,74],[62,85],[35,50],[51,72],[49,69],[57,79],[64,87],[42,59],[46,64],[52,72],[54,76],[58,81],[39,57],[52,74],[52,72],[53,74],[60,84],[38,56],[52,72],[49,69],[58,80],[62,86],[42,60],[55,77],[54,75],[54,75],[61,84],[38,56],[51,71],[43,61],[56,77],[62,85],[42,61],[51,71],[47,65],[52,72],[57,79],[36,52],[51,71],[47,66],[56,79],[59,84],[36,51],[52,72],[52,72],[52,74],[63,87],[43,60],[49,69],[47,66],[51,71],[60,82],[37,52],[55,77],[48,69],[56,79],[63,87],[38,55],[53,75],[51,72],[60,82],[61,84],[38,54],[54,76],[48,69],[61,84],[59,82],[40,57],[57,80],[54,76],[55,76],[59,82],[38,54],[57,79],[55,76],[57,79],[68,91],[40,56],[52,74],[47,67],[56,79],[67,92],[40,56],[52,74],[54,76],[57,80],[68,92],[44,64],[53,75],[46,66],[55,76],[65,90]],
   KIDS = [[[[0,0,12]],[[0,1,12]],[[1,1,12]]],[[[0,16,4]],[[4,4,16]],[[0,0,16]]],[[[2,0,17]],[[17,0,17]],[[0,2,2]]],[[[0,23,6],[23,9,23]],[[9,0,0]],[[9,6,6]]],[[[0,11,24],[15,15,24]],[[0,11,0]],[[11,24,15]]],[[[21,5,21]],[[21,0,20]],[[0,0,5],[5,20,20]]],[[[0,10,10],[3,18,3]],[[0,10,18],[7,18,7]],[[3,0,7]]],[[[14,22,0],[19,13,19]],[[0,14,0]],[[13,14,19],[22,13,22]]],[[[0,21,12],[21,21,8]],[[8,12,14],[8,14,14]],[[0,12,0]]],[[[18,24,0]],[[15,18,0],[15,15,2]],[[0,24,24],[2,2,18]]],[[[19,5,0],[5,5,9]],[[9,0,17],[9,6,6]],[[17,17,0],[19,6,19]]],[[[0,22,0],[10,1,1]],[[8,11,0],[10,10,22]],[[8,1,8],[22,11,11]]],[[[16,16,23],[3,7,3]],[[0,0,7],[4,7,4]],[[23,23,0],[4,3,16]]],[[[13,0,0],[20,3,3]],[[24,0,17],[24,24,3]],[[17,17,20],[13,20,13]]],[[[4,2,15],[15,7,7]],[[0,2,0],[15,15,2]],[[4,4,0],[15,14,15],[7,14,14]]],[[[22,13,0],[23,22,22]],[[23,10,0],[20,10,20],[23,10,10]],[[13,13,0],[10,20,10]]],[[[19,12,12],[1,11,1]],[[0,19,19],[12,11,11]],[[0,6,0],[6,12,1],[12,12,6]]],[[[8,0,5],[8,21,8]],[[0,21,16],[18,18,21],[16,21,16]],[[21,0,21],[5,5,18]]],[[[4,0,22],[14,9,4],[4,9,9]],[[22,22,0],[3,3,4]],[[0,3,4],[9,14,14],[9,9,4]]],[[[7,7,0],[7,2,16]],[[0,0,2],[24,2,15],[24,24,15]],[[16,16,7],[2,7,2],[2,7,15]]],[[[0,24,0]],[[0,24,28],[28,4,4]],[[24,28,4]]],[[[28,0,0],[9,9,32]],[[25,25,0],[9,32,32]],[[28,25,28]]],[[[33,6,6],[33,33,25]],[[6,8,0],[8,8,5]],[[0,0,5],[25,25,5]]],[[[21,22,0],[21,21,16],[25,16,16]],[[32,22,0],[25,32,32]],[[22,21,0],[25,21,21]]],[[[22,0,25],[22,22,31]],[[32,0,31],[23,31,23]],[[25,0,25],[32,32,23]]],[[[29,0,10],[26,26,29]],[[0,31,10],[31,29,31]],[[0,26,10]]],[[[0,0,31],[1,1,29]],[[27,27,0],[31,31,1]],[[15,15,27],[29,29,15]]],[[[0,1,8],[8,1,8],[1,3,3]],[[0,14,14],[1,1,29]],[[14,0,3],[1,29,29]]],[[[6,0,0],[32,12,32],[32,12,12]],[[6,6,31],[12,32,12],[3,31,31]],[[0,12,32],[3,32,3]]],[[[27,27,14],[14,31,27]],[[27,14,0],[28,27,27],[28,28,26]],[[26,0,0],[31,26,31]]],[[[0,23,0]],[[31,29,0],[23,29,23]],[[31,31,29]]],[[[0,13,13],[18,9,18]],[[30,0,13],[29,9,9]],[[30,0,18],[30,29,29]]],[[[0,24,24],[25,25,31]],[[31,24,0],[18,31,31]],[[25,0,6],[6,18,6],[18,31,31]]],[[[3,3,8],[26,21,26],[28,28,8]],[[0,3,26],[28,28,21]],[[0,8,0],[3,28,28],[21,3,3]]],[[[0,0,14],[7,14,14],[7,14,7]],[[20,20,0],[27,27,33]],[[20,33,27],[14,14,33]]],[[[0,0,33],[31,31,32]],[[27,27,33]],[[0,31,27],[33,32,32]]],[[[30,0,25],[6,9,6]],[[9,0,11],[11,9,11]],[[30,0,30],[25,25,6]]],[[[25,25,0],[30,9,30],[2,2,30]],[[2,30,0],[9,32,32]],[[0,9,25],[32,30,30]]],[[[26,30,33],[30,30,31],[2,31,31]],[[0,0,26],[26,26,31],[31,2,2]],[[33,33,0],[26,31,26]]],[[[0,21,21],[4,27,27],[4,4,28]],[[0,27,7],[4,21,21],[7,7,4]],[[0,21,4],[28,28,21]]],[[[5,5,8],[32,32,25]],[[5,32,0],[25,8,8]],[[25,0,0]]],[[[0,3,3],[21,21,31]],[[22,22,0],[3,31,31]],[[22,25,0],[25,25,21]]],[[[13,13,0],[28,27,13]],[[0,25,25],[27,27,13]],[[25,28,0],[33,28,33],[33,13,13]]],[[[0,26,4],[27,28,27]],[[18,0,4],[26,26,18],[18,26,26]],[[4,0,27],[18,26,18],[28,28,18]]],[[[32,30,30],[32,22,22]],[[0,0,22],[22,28,22]],[[30,32,0],[31,28,28],[31,22,31]]],[[[8,28,9],[8,28,8]],[[9,0,31],[31,31,28]],[[0,0,9]]],[[[28,25,0],[25,28,25]],[[27,0,13],[13,13,6],[6,28,6]],[[0,13,13],[27,27,13]]],[[[0,25,32],[32,29,32]],[[6,0,6],[32,32,6],[32,25,25]],[[6,11,0],[11,6,6],[11,29,29]]],[[[33,0,27],[33,31,33],[31,27,27]],[[32,27,27],[29,29,31],[29,32,32]],[[29,0,0],[29,27,29]]],[[[0,7,7],[33,33,9],[7,33,7]],[[29,0,7],[33,9,25],[9,25,9]],[[9,9,0],[29,7,29],[33,33,25]]]];
 const DISH = [
@@ -4240,29 +4185,318 @@ const wr = (g, full) => {
 };
 const hat = g => wr(g) + `<b class="hat" style="${HAT[g]};background-image:var(--h_${PIC[g]})"></b>`;
 KIDS.forEach((x, i) => (LEVELS[KID + i] = x));
-// Загрузка и запись прогресса, звёзды, общее состояние партии
-const list = (a, n) => Array.from({ length: n }, (_, i) => +a?.[i] || 0),
-  tidy = () => {
-    save.st = list(save.st, DAILY).map((n, i) => Math.max(n, save.done[i] ? 1 : 0));
-    save.kd = list(save.kd, KIDS.length);
-    save.eat = list(save.eat, NAMES.length);
-    save.dl = [...new Set(Array.isArray(save.dl) ? save.dl : [])].map(String).sort().slice(-120);
+// Украшения сада: место — левый край, низ, ширина в процентах картинки фона; порядок рисования — от дальних к ближним
+const SPOT = {
+    fountain: [41, 31.5, 18],
+    arch: [28, 28, 44],
+    birdhouse: [20, 27, 11],
+    lantern: [70, 28, 6],
+    swing: [8, 16.5, 35],
+    bench: [59, 19.5, 35],
+    cart: [7, 4.5, 25],
+    table: [34, 2, 47],
+    house: [2, 33, 34],
+    tree: [55, 26, 43],
+    hive: [39, 27.5, 18],
+    hammock: [0, 20, 42],
+    pond: [51, 15, 44],
+    fire: [21, 2.5, 58],
+  },
+  SIT = {
+    fire: [6, 7, 48, 37, -8.5, 71.5, 31],
+    hammock: [8, -1, 30, 46, 27, 27, 27],
+    bench: [1, 4, 22, 60, -3, 42, 20],
+    swing: [2, 5, 12, 46, 12.5, 41.5, 27],
+    table: [0, 3, 14, 48, -3, 54, 26],
   };
+// Наклейки в порядке открытия: новые только в конец, сохранение помнит номера
+const STK = [
+  'f_cat1',
+  'f1',
+  'd_balloons',
+  'f_bunny1',
+  'f13',
+  'f_capy1',
+  'd_cake',
+  'f24',
+  'f_panda1',
+  'f32',
+  'd_swing',
+  'f_puppy1',
+  'f11',
+  'f_hedgehog1',
+  'd_cart',
+  'f_owl1',
+  'f23',
+  'f_penguin1',
+  'd_pond',
+  'f_lamb1',
+  'f9',
+  'd_tree',
+  'f25',
+  'd_house',
+  'd_arch',
+  'bbq1',
+  'z_cat',
+  'bbq3',
+  'z_bunny',
+  'bbq2',
+  'z_panda',
+  'bbq4',
+  'z_lamb',
+  'z_puppy',
+];
+// Письма друзей: [от кого, текст]. Новые тоже только в конец
+const LET = [
+  [0, 'Привет! Сегодня поймал солнечного зайчика. Он тёплый и пахнет лососем. Приходи, покажу!'],
+  [1, 'Я сижу в тёплой воде и думаю о хорошем. О тебе, например. Не спеши сегодня никуда.'],
+  [2, 'Я посадила морковку, а выросла ромашка. Так даже красивее! Собрала для тебя букет.'],
+  [0, 'Мурр. Проверил: на твоём стуле спать удобнее всего. Возвращайся скорее, я его согрел.'],
+  [3, 'Нашёл в лесу самый рыжий листик на свете. Почти как мой хвост. Дарю!'],
+  [1, 'Кукуруза сегодня вышла золотая. Без тебя бы так не получилось. Спасибо, что ты есть.'],
+  [4, 'Пф-пф! Это я не сержусь, это я радуюсь. Клубника удалась!'],
+  [2, 'Если вдруг грустно, представь, что я держу тебя за руку. Лапки у меня мягкие.'],
+  [5, 'Гав! Я выучил новое слово: «друг». Сразу подумал о тебе!'],
+  [3, 'Устроил вечером чай с малиной. Одну чашку поставил для тебя, она ещё тёплая.'],
+  [6, 'Ночью было так тихо, что я услышал, как растут звёзды. Угу, честно. Одна точно твоя.'],
+  [0, 'Сегодня день ничегонеделания. Я его только что придумал. Присоединяйся!'],
+  [7, 'У нас на льдине ветрено, зато весело! Прокатился на животе и помахал тебе крылом.'],
+  [4, 'Я связал шарфик. Вышел коротковат, зато с любовью. Носи на здоровье!'],
+  [8, 'Облака сегодня похожи на меня. Бе-е-е! Посмотри в окошко и улыбнись.'],
+  [1, 'Всё получится. А если не сразу, то сначала перекус, потом ещё раз.'],
+  [5, 'Закопал косточку на счастье. Забыл где. Значит, счастье теперь везде!'],
+  [2, 'Утром на арке расцвела новая роза. Мы решили назвать её в твою честь.'],
+];
+// Правила сохранения: одна таблица на все случаи — загрузку, облако, перенос по коду, отмену хода и «Начать заново»
+// Каждое поле: [значение по умолчанию, чистка, слияние, где участвует].
+//   чистка   — приводит любое чужое или испорченное значение к правильному виду
+//   слияние  — (моё, чужое, how, r, o) → новое; how: cloud — из облака, newer — там запись свежее; r — всё чужое, o — всё моё до слияния
+//   участвует — code: едет в коде переноса; undo: возвращается отменой хода; keep: остаётся после «Начать заново»
+// Новое поле добавляется только сюда.
+const lim9 = (x, m) => Math.min(m, Math.max(0, +x || 0)) | 0,
+  num = m => x => lim9(x, m),
+  nums = (n, m) => a => Array.from({ length: n }, (_, i) => lim9(a?.[i], m)),
+  time = x => (+x > 0 && +x < 1e15 ? +x : 0),
+  text = n => x => (typeof x === 'string' || typeof x === 'number' ? ('' + x).slice(0, n) : ''),
+  arr = a => (Array.isArray(a) ? a : []),
+  obj = o => (o && typeof o === 'object' ? o : {});
+const cleanDays = a =>
+    [...new Set(arr(a).map(String))]
+      .filter(x => /^\d{4}-\d\d-\d\d$/.test(x))
+      .sort()
+      .slice(-120),
+  cleanPos = o =>
+    Object.fromEntries(
+      Object.entries(obj(o))
+        .filter(
+          ([k, v]) =>
+            (Object.hasOwn(SPOT, k) || /^p[0-8]$/.test(k)) &&
+            Array.isArray(v) &&
+            v.length > 1 &&
+            v.slice(0, 2).every(Number.isFinite),
+        )
+        .map(([k, v]) => [k, [Math.min(130, Math.max(-60, v[0])), Math.min(46, Math.max(0, v[1]))]]),
+    ),
+  cleanStk = a =>
+    arr(a)
+      .filter(Array.isArray)
+      .map(([k, x, y, z]) => [lim9(k, 99), +x || 0, +y || 0, Math.max(10, lim9(z, 60))])
+      .filter(q => q[0] < STK.length)
+      .slice(0, 60),
+  cleanPl = a =>
+    arr(a)
+      .filter(m => m && typeof m.t === 'string' && typeof m.f === 'string')
+      .slice(0, 20)
+      .map(m => ({ t: m.t.slice(0, 300), f: m.f.slice(0, 20), r: m.r ? 1 : 0, a: time(m.a) })),
+  cleanPlx = a =>
+    arr(a)
+      .filter(x => Array.isArray(x) && typeof x[0] === 'string' && x[1] > 0)
+      .map(x => [x[0].slice(0, 330), time(x[1])])
+      .slice(-60),
+  cleanCafe = c => (c && typeof c === 'object' ? { g: lim9(c.g, 4), c: lim9(c.c, 3), r: lim9(c.r, 3), p: lim9(c.p, 3) } : null),
+  cleanWk = w => {
+    if (!w || typeof w.k !== 'string' || !Array.isArray(w.t) || w.t.length !== 3) return null;
+    const good = t =>
+      Array.isArray(t) &&
+      t[1] > 0 &&
+      (t[0] === 'g'
+        ? ALL.includes(t[2])
+        : t[0] === 'k'
+          ? ['fruit', 'veg', 'meat'].includes(t[2])
+          : ['lv', 'ord', 'day', 'st'].includes(t[0]));
+    return w.t.every(good) ? { k: w.k.slice(0, 10), t: w.t.map(t => t.slice(0, 3)), p: nums(3, 999)(w.p) } : null;
+  };
+// Удалённое письмо помнится отметкой со временем: из облака оно не вернётся, но прислать его заново можно
+const idOf = m => m.t + '\n' + m.f,
+  joinPlx = (a, b) => {
+    const X = new Map();
+    for (const [k, v] of [...a, ...arr(b)]) X.set(k, Math.max(v, X.get(k) || 0));
+    return [...X].slice(-60);
+  },
+  joinPl = (a, b, how, r, o) => {
+    const X = new Map(joinPlx(o.plx, r.plx)),
+      L = a.map(m => ({ ...m }));
+    for (const m of b) {
+      const was = L.find(q => idOf(q) === idOf(m));
+      if (was) {
+        was.r = was.r || m.r;
+        was.a = Math.max(was.a || 0, m.a);
+      } else if (L.length < 20) L.push(m);
+    }
+    return L.filter(m => !(X.get(idOf(m)) >= (m.a || 0)));
+  };
+// Правила слияния
+const mine = a => a,
+  best = (a, b) => (a > b ? a : b),
+  each = (a, b) => a.map((x, i) => Math.max(x, b[i])),
+  // где остановились: облако место не сдвигает, код переноса продвигает вперёд
+  ahead = (a, b, how) => (how.cloud ? a : best(a, b)),
+  // из облака — свежее, по коду — лучшее
+  fresher = (a, b, how) => (how.cloud ? (how.newer ? b : a) : best(a, b)),
+  empty = v => !v || !Object.keys(v).length,
+  // из облака — свежее, по коду — только на пустое место
+  filling = (a, b, how) => (how.newer || (!how.cloud && empty(a)) ? b : a),
+  // наклейки: в облаке побеждает последняя правка, даже если ею всё убрали
+  lastStk = (a, b, how, r, o) => {
+    const mineT = o.stkT,
+      hisT = r.stkT || 0;
+    return r.stk && ((how.cloud && hisT > mineT) || (!mineT && !o.stk.length)) ? b : a;
+  },
+  week2 = (a, b) => (b && (!a || b.k > a.k || (b.k === a.k && sum(b.p) > sum(a.p))) ? b : a);
+const FIELDS = {
+  // уровни и звёзды
+  lv: [0, num(DAILY - 1), ahead, 'code'],
+  kl: [0, num(KIDS.length - 1), ahead, 'code'],
+  kid: [0, num(1), mine, 'keep'],
+  done: [[], nums(DAILY, 1), each, 'code'],
+  st: [[], nums(DAILY, 3), each, 'code'],
+  kd: [[], nums(KIDS.length, 1), each, 'code'],
+  fst: [0, num(999), best, 'code'],
+  fsd: ['', text(10), best, ''],
+  fl: [null, x => (x && typeof x === 'object' ? { v: x.v | 0, n: x.n | 0, w: text(4000)(x.w) } : null), mine, ''],
+  school: [0, num(2), best, 'code'],
+  lid: [0, num(1), best, 'code'],
+  tut: [0, num(1), best, ''],
+  // приправа, дружба, рецепты
+  hearts: [0, num(4), fresher, 'code undo'],
+  spice: [1, num(9), fresher, 'code undo'],
+  fr: [[], nums(9, 9999), each, 'code undo'],
+  eat: [[], nums(NAMES.length, 9999), each, 'code undo'],
+  big: [0, num(9999), best, 'code undo'],
+  // уровень дня, задания недели, подарки
+  day: ['', text(10), best, ''],
+  best: [0, num(9999), (a, b, how, r, o) => (!r.day || r.day < o.day || !b ? a : r.day > o.day || !a ? b : Math.min(a, b)), ''],
+  dl: [[], cleanDays, (a, b) => cleanDays([...a, ...b]), 'code'],
+  wk: [null, cleanWk, week2, 'undo'],
+  wkn: [0, num(999), best, 'code undo'],
+  gift: ['', text(10), best, ''],
+  hol: ['', text(10), best, ''],
+  // сад, кафе, наряды, наклейки, истории, письма
+  gd: [0, num(99), best, ''],
+  pos: [{}, cleanPos, filling, 'code'],
+  photo: [0, num(1), best, ''],
+  wear: [[], nums(9, WEAR.length), (a, b, how) => (how.cloud ? (how.newer ? b : a) : a.map((x, i) => x || b[i])), 'code'],
+  cafe: [null, cleanCafe, (a, b, how) => (b && (how.newer || !a) ? b : a), 'code'],
+  cfn: [0, num(99), best, ''],
+  stk: [[], cleanStk, lastStk, 'code'],
+  stkT: [0, time, lastStk, 'code'],
+  skn: [0, num(99), best, ''],
+  tl: [[], nums(9, 1), each, 'code'],
+  ml: [[], nums(LET.length, 1), each, 'code'],
+  mu: [0, num(LET.length), mine, ''],
+  md: ['', text(10), best, ''],
+  pl: [[], cleanPl, joinPl, ''],
+  plx: [[], cleanPlx, joinPlx, ''],
+  // медали считаются из прогресса, fresh — список новостей для окна «Медали»
+  med: [null, a => (Array.isArray(a) ? a.map(num(99)) : null), mine, ''],
+  fresh: [
+    [],
+    a =>
+      arr(a)
+        .filter(x => typeof x === 'string')
+        .slice(0, 12),
+    mine,
+    '',
+  ],
+  // фон и сезон
+  mood: [0, num(6), (a, b, how, r, o) => (how.newer && (r.sea === o.sea || !o.sea) ? b : a), 'undo'],
+  sea: ['', text(10), mine, ''],
+  win: [0, num(9999), mine, ''],
+  winOwn: [0, num(1), mine, ''],
+  // настройки телефона
+  mute: [false, x => !!x, mine, 'keep'],
+  music: [true, x => !!x, mine, 'keep'],
+  vib: [true, x => !!x, mine, 'keep'],
+  voice: [true, x => !!x, mine, 'keep'],
+  brief: [true, x => !!x, mine, 'keep'],
+  // имя, семья: сливаются вместе со списком игроков (adopt)
+  nm: ['', text(14), mine, 'code keep'],
+  av: [0, num(8), mine, 'code keep'],
+  fam: [null, a => (Array.isArray(a) ? famOk(a) : null), mine, 'keep'],
+  ft: [0, time, mine, 'keep'],
+  // t — время последней записи, rs — когда начали заново
+  t: [0, time, (a, b, how) => (how.newer ? b : a), ''],
+  rs: [0, time, mine, ''],
+};
+const copy = v => (v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v),
+  withFlag = f => Object.keys(FIELDS).filter(k => FIELDS[k][3].split(' ').includes(f)),
+  UNDO = withFlag('undo'),
+  // Чистые значения только тех полей, которые в записи есть
+  cleanSave = raw => {
+    const r = {};
+    for (const k in FIELDS) if (Object.hasOwn(obj(raw), k) && raw[k] !== undefined) r[k] = FIELDS[k][1](copy(raw[k]));
+    return r;
+  },
+  newSave = () => cleanSave(Object.fromEntries(Object.entries(FIELDS).map(([k, f]) => [k, f[0]]))),
+  part = (o, flag) => Object.fromEntries(withFlag(flag).map(k => [k, copy(o[k])]));
+// Связи между полями
+const settleSave = () => {
+  save.st = save.st.map((n, i) => Math.max(n, save.done[i]));
+  if (save.mu && save.ml[save.mu - 1]) save.mu = 0;
+};
+// Снимок для отмены хода. big занято признаком большого заказа, поэтому счётчик зовётся bn
+const snapKey = k => (k === 'big' ? 'bn' : k),
+  keepUndo = () => Object.fromEntries(UNDO.map(k => [snapKey(k), copy(save[k])])),
+  backUndo = h => {
+    // в партиях, начатых на старой версии, неделя лежит строкой
+    const wk = typeof h.wk === 'string' ? JSON.parse(h.wk) : h.wk,
+      r = cleanSave(Object.fromEntries(UNDO.map(k => [k, k === 'wk' ? wk : h[snapKey(k)]])));
+    // посреди партии началась новая неделя: её задания не откатываем
+    if (r.wk?.k !== save.wk?.k || !r.wk) {
+      delete r.wk;
+      delete r.wkn;
+    }
+    Object.assign(save, r);
+  };
+// Слияние с чужой записью. Снимки ходов поднимаются вместе с ней, иначе отмена вернула бы старые значения
+function mergeSave(raw, how) {
+  const r = cleanSave(raw),
+    o = { ...save };
+  for (const k in r) save[k] = FIELDS[k][2](o[k], r[k], how, r, o);
+  settleSave();
+  save.med = medals();
+  const up = (a, b) => (Array.isArray(a) ? a.map((x, i) => Math.max(x || 0, b[i] || 0)) : Math.max(a || 0, b));
+  for (const h of hist)
+    for (const k of UNDO) {
+      const n = snapKey(k),
+        rule = FIELDS[k][2];
+      if (!(k in r) || h[n] === undefined) continue;
+      if (rule === each || rule === best || (rule === fresher && (how.newer || !how.cloud))) h[n] = up(h[n], r[k]);
+      else if (rule !== fresher && save[k] !== o[k]) h[n] = copy(save[k]);
+    }
+  keepGame.k = '';
+  if (hist.length) keepGame();
+  deco();
+}
+// Загрузка и запись прогресса, звёзды, общее состояние партии
 function load() {
   save = newSave();
   try {
-    Object.assign(save, JSON.parse(localStorage.getItem(keyOf('tasty-grill')) || '{}'));
+    // незнакомые поля (их могла записать версия новее) не трогаем
+    const raw = obj(JSON.parse(localStorage.getItem(keyOf('tasty-grill')) || '{}'));
+    Object.assign(save, raw, cleanSave(raw));
   } catch (e) {}
-  save.fr = ALL.map(i => +save.fr?.[i] || 0);
-  save.tl = ALL.map(i => (save.tl?.[i] ? 1 : 0));
-  if (!Array.isArray(save.done)) save.done = [];
-  save.wear = ALL.map(i => +save.wear?.[i] || 0);
-  if (!save.pos || typeof save.pos !== 'object') save.pos = {};
-  tidy();
-  if (!Array.isArray(save.stk)) save.stk = [];
-  if (!Array.isArray(save.pl)) save.pl = [];
-  if (!Array.isArray(save.plx)) save.plx = [];
-  if (!Array.isArray(save.ml)) save.ml = [];
+  settleSave();
   // Зима (15 декабря — 14 января), лето и осень включаются сами, один раз за сезон. Чужой выбор не трогаем
   const d = new Date(),
     k = (d.getMonth() + 1) * 100 + d.getDate(),
@@ -5160,21 +5394,14 @@ function meters() {
 // Большой заказ: сразу три разных блюда (all), q — что ещё не подано
 const has = (o, k) => !!o && (o.sq ? o.q[0] === k : o.q ? o.q.includes(k) : o.k === k);
 const snap = () => ({
+  ...keepUndo(),
   s: clone(s),
   extra,
   order: order.slice(),
   gap: gap.slice(),
   got,
-  hearts: save.hearts,
-  spice: save.spice,
-  fr: save.fr.slice(),
-  mood: save.mood,
   news: news.slice(),
-  eat: save.eat.slice(),
   big,
-  bn: save.big | 0,
-  wk: JSON.stringify(save.wk),
-  wkn: save.wkn | 0,
   d2: D2.slice(),
 });
 const rank = g => STEP.filter(n => save.fr[g] >= n).length;
@@ -5683,7 +5910,7 @@ async function after(me, t0 = 0, mv, quiet) {
       }
       if (!save.dl.includes(daily.d)) {
         save.dl.push(daily.d);
-        tidy();
+        save.dl = cleanDays(save.dl);
         step('day');
         const n = streak(),
           k = n % 7 === 0 ? 2 : n % 3 === 0 ? 1 : 0;
@@ -5852,24 +6079,10 @@ function undo() {
     s = h.s;
     extra = h.extra;
     ({ order, gap, got } = h);
-    save.hearts = h.hearts;
-    save.spice = h.spice;
-    if (h.fr) {
-      save.fr = ALL.map(i => h.fr[i] || 0);
-      save.mood = h.mood;
-      news = h.news;
-    }
-    if (h.eat) save.eat = h.eat.slice();
+    backUndo(h);
+    if (h.news) news = h.news;
     big = !!h.big;
-    if (h.bn !== undefined) save.big = h.bn;
     if (h.d2) [D2[0], D2[1]] = h.d2;
-    if (h.wk) {
-      const w = JSON.parse(h.wk);
-      if (w && save.wk && w.k === save.wk.k) {
-        save.wk = w;
-        save.wkn = h.wkn;
-      }
-    }
     look();
     store(1);
     mode = false;
@@ -6324,30 +6537,6 @@ const DEC = [
   NEAR = 8;
 const points = () => save.st.reduce((a, b) => a + b, 0) + save.kd.reduce((a, b) => a + b, 0),
   opened = () => DEC.filter(d => points() >= d[1]).length;
-// место: левый край, низ, ширина в процентах картинки фона; порядок рисования — от дальних к ближним
-const SPOT = {
-    fountain: [41, 31.5, 18],
-    arch: [28, 28, 44],
-    birdhouse: [20, 27, 11],
-    lantern: [70, 28, 6],
-    swing: [8, 16.5, 35],
-    bench: [59, 19.5, 35],
-    cart: [7, 4.5, 25],
-    table: [34, 2, 47],
-    house: [2, 33, 34],
-    tree: [55, 26, 43],
-    hive: [39, 27.5, 18],
-    hammock: [0, 20, 42],
-    pond: [51, 15, 44],
-    fire: [21, 2.5, 58],
-  },
-  SIT = {
-    fire: [6, 7, 48, 37, -8.5, 71.5, 31],
-    hammock: [8, -1, 30, 46, 27, 27, 27],
-    bench: [1, 4, 22, 60, -3, 42, 20],
-    swing: [2, 5, 12, 46, 12.5, 41.5, 27],
-    table: [0, 3, 14, 48, -3, 54, 26],
-  };
 // Подарок дня: раз в день в саду ждёт коробочка от кого-то из друзей
 const WHOSE = ['кота', 'капибары', 'зайки', 'панды', 'ёжика', 'щенка', 'совёнка', 'пингвина', 'овечки'],
   hasGift = () => save.gift !== today() && save.done.concat(save.kd).some(Boolean);
@@ -7055,8 +7244,7 @@ function anew() {
   );
 }
 function wipe(rs = Date.now()) {
-  const keep = { rs };
-  for (const k of ['mute', 'music', 'vib', 'voice', 'brief', 'kid', 'nm', 'av', 'fam', 'ft']) keep[k] = save[k];
+  const keep = { ...part(save, 'keep'), rs };
   land();
   run++;
   hist = [];
@@ -7625,43 +7813,7 @@ function cafe() {
   );
 }
 // ---------- Наклейки: 34 штуки на 50 детских уровней. stkT — когда меняли в последний раз, в облаке побеждает последняя правка
-const STK = [
-    'f_cat1',
-    'f1',
-    'd_balloons',
-    'f_bunny1',
-    'f13',
-    'f_capy1',
-    'd_cake',
-    'f24',
-    'f_panda1',
-    'f32',
-    'd_swing',
-    'f_puppy1',
-    'f11',
-    'f_hedgehog1',
-    'd_cart',
-    'f_owl1',
-    'f23',
-    'f_penguin1',
-    'd_pond',
-    'f_lamb1',
-    'f9',
-    'd_tree',
-    'f25',
-    'd_house',
-    'd_arch',
-    'bbq1',
-    'z_cat',
-    'bbq3',
-    'z_bunny',
-    'bbq2',
-    'z_panda',
-    'bbq4',
-    'z_lamb',
-    'z_puppy',
-  ],
-  stkN = () => Math.min(STK.length, Math.ceil((n1(save.kd) * 17) / 25));
+const stkN = () => Math.min(STK.length, Math.ceil((n1(save.kd) * 17) / 25));
 function stick() {
   const n = stkN(),
     L = save.stk;
@@ -7730,26 +7882,6 @@ function stick() {
 }
 // Письма, коды, слияние прогресса
 // ---------- Письма от друзей: раз в два дня, и личные письма по коду
-const LET = [
-  [0, 'Привет! Сегодня поймал солнечного зайчика. Он тёплый и пахнет лососем. Приходи, покажу!'],
-  [1, 'Я сижу в тёплой воде и думаю о хорошем. О тебе, например. Не спеши сегодня никуда.'],
-  [2, 'Я посадила морковку, а выросла ромашка. Так даже красивее! Собрала для тебя букет.'],
-  [0, 'Мурр. Проверил: на твоём стуле спать удобнее всего. Возвращайся скорее, я его согрел.'],
-  [3, 'Нашёл в лесу самый рыжий листик на свете. Почти как мой хвост. Дарю!'],
-  [1, 'Кукуруза сегодня вышла золотая. Без тебя бы так не получилось. Спасибо, что ты есть.'],
-  [4, 'Пф-пф! Это я не сержусь, это я радуюсь. Клубника удалась!'],
-  [2, 'Если вдруг грустно, представь, что я держу тебя за руку. Лапки у меня мягкие.'],
-  [5, 'Гав! Я выучил новое слово: «друг». Сразу подумал о тебе!'],
-  [3, 'Устроил вечером чай с малиной. Одну чашку поставил для тебя, она ещё тёплая.'],
-  [6, 'Ночью было так тихо, что я услышал, как растут звёзды. Угу, честно. Одна точно твоя.'],
-  [0, 'Сегодня день ничегонеделания. Я его только что придумал. Присоединяйся!'],
-  [7, 'У нас на льдине ветрено, зато весело! Прокатился на животе и помахал тебе крылом.'],
-  [4, 'Я связал шарфик. Вышел коротковат, зато с любовью. Носи на здоровье!'],
-  [8, 'Облака сегодня похожи на меня. Бе-е-е! Посмотри в окошко и улыбнись.'],
-  [1, 'Всё получится. А если не сразу, то сначала перекус, потом ещё раз.'],
-  [5, 'Закопал косточку на счастье. Забыл где. Значит, счастье теперь везде!'],
-  [2, 'Утром на арке расцвела новая роза. Мы решили назвать её в твою честь.'],
-];
 const FROM = ['Кот', 'Капибара', 'Зайка', 'Панда', 'Ёжик', 'Щенок', 'Совёнок', 'Пингвин', 'Овечка'],
   newMail = () => save.pl.filter(m => !m.r).length + (save.mu ? 1 : 0);
 function post() {
@@ -7890,36 +8022,8 @@ async function seal() {
   );
 }
 const moveOut = async () => {
-  const v = {};
-  for (const k of [
-    'done',
-    'st',
-    'kd',
-    'fr',
-    'eat',
-    'tl',
-    'dl',
-    'spice',
-    'hearts',
-    'wkn',
-    'big',
-    'fst',
-    'stk',
-    'cafe',
-    'ml',
-    'wear',
-    'pos',
-    'lv',
-    'kl',
-    'win',
-    'school',
-    'lid',
-    'nm',
-    'av',
-  ])
-    v[k] = save[k];
   sealed(
-    await pack({ k: 'p', s: v }),
+    await pack({ k: 'p', s: part(save, 'code') }),
     'Код прогресса',
     'Откройте на другом телефоне или вставьте в «Настройки → Перенести прогресс». Здесь всё останется как есть',
   );
@@ -7950,11 +8054,12 @@ async function takeCode(x) {
     return true;
   }
   if (o?.k === 'p' && o.s && typeof o.s === 'object') {
-    guestSave = o.s;
-    const d = list(o.s.done, DAILY).filter(Boolean).length,
-      z = sum(list(o.s.st, DAILY)) + list(o.s.kd, KIDS.length).filter(Boolean).length;
+    const his = cleanSave(part(o.s, 'code'));
+    guestSave = his;
+    const d = n1(his.done || []),
+      z = sum(his.st || []) + n1(his.kd || []);
     show(
-      `<h2>Нашёлся прогресс!</h2><p><b>${esc(('' + (o.s.nm || 'Игрок')).slice(0, 14))}</b>: ${count(d, 'уровень', 'уровня', 'уровней')}, ${count(z, 'звезда', 'звезды', 'звёзд')}</p><p>Добавить его к игроку <b>${esc(nameOf(me.cur))}</b>? Ничего не пропадёт, останется лучшее из двух</p><button class="go" data-do="mmerge">Добавить</button><button data-do="x">Не надо</button>`,
+      `<h2>Нашёлся прогресс!</h2><p><b>${esc(his.nm || 'Игрок')}</b>: ${count(d, 'уровень', 'уровня', 'уровней')}, ${count(z, 'звезда', 'звезды', 'звёзд')}</p><p>Добавить его к игроку <b>${esc(nameOf(me.cur))}</b>? Ничего не пропадёт, останется лучшее из двух</p><button class="go" data-do="mmerge">Добавить</button><button data-do="x">Не надо</button>`,
       'wide',
     );
     return true;
@@ -7967,103 +8072,11 @@ async function takeCode(x) {
         : 'Не получилось прочитать код. Скопируйте его целиком';
   return false;
 }
-// Лучшее из двух: числа чистятся, чужой текст внутрь не попадает
-const lim9 = (x, m) => Math.min(m, Math.max(0, +x || 0)) | 0,
-  pairs = a =>
-    (Array.isArray(a) ? a : [])
-      .filter(Array.isArray)
-      .map(([k, x, y, z]) => [lim9(k, 99), +x || 0, +y || 0, Math.max(10, lim9(z, 60))])
-      .filter(q => q[0] < STK.length)
-      .slice(0, 60);
-// Удалённое письмо помнится отметкой со временем: из облака оно не вернётся, но прислать его заново можно
-const idOf = m => m.t + '\n' + m.f,
-  gone = () => {
-    const X = new Map(save.plx);
-    save.pl = save.pl.filter(m => !(X.get(idOf(m)) >= (m.a || 0)));
-  },
-  cleanX = a =>
-    (Array.isArray(a) ? a : [])
-      .filter(x => Array.isArray(x) && typeof x[0] === 'string' && x[1] > 0)
-      .map(x => [x[0].slice(0, 330), +x[1]]);
-const cleanPos = o =>
-  Object.fromEntries(
-    Object.entries(o && typeof o === 'object' ? o : {})
-      .filter(
-        ([k, v]) => (k in SPOT || /^p[0-8]$/.test(k)) && Array.isArray(v) && v.slice(0, 2).every(Number.isFinite) && v.length > 1,
-      )
-      .map(([k, v]) => [k, [Math.min(130, Math.max(-60, v[0])), Math.min(46, Math.max(0, v[1]))]]),
-  );
-// Пришедший прогресс поднимает и снимки ходов, иначе отмена вернула бы старые значения
-const lift = (R, sp) => {
-  const up = (a, b) => a.map((x, i) => Math.max(x, lim9(b?.[i], 9999)));
-  for (const h of hist) {
-    if (h.fr) h.fr = up(h.fr, R.fr);
-    if (h.eat) h.eat = up(h.eat, R.eat);
-    h.spice = Math.max(h.spice, sp);
-    h.bn = Math.max(h.bn | 0, lim9(R.big, 9999));
-    h.wkn = Math.max(h.wkn | 0, lim9(R.wkn, 999));
-  }
-  keepGame.k = '';
-  if (hist.length) keepGame();
-};
-function mergeNew(R, newer, cloud) {
-  save.fst = Math.max(save.fst | 0, lim9(R.fst, 999));
-  save.big = Math.max(save.big | 0, lim9(R.big, 9999));
-  save.ml = LET.map((_, i) => (save.ml[i] || R.ml?.[i] ? 1 : 0));
-  if (save.mu && save.ml[save.mu - 1]) save.mu = 0;
-  if (R.md > save.md && /^[\d-]{8,10}$/.test(R.md)) save.md = R.md;
-  if (Array.isArray(R.pl))
-    for (const m of R.pl.slice(0, 20))
-      if (m && typeof m.t === 'string' && typeof m.f === 'string') {
-        const o = save.pl.find(q => q.t === m.t && q.f === m.f);
-        if (o) {
-          o.r = o.r || m.r ? 1 : 0;
-          o.a = Math.max(o.a || 0, +m.a || 0);
-        } else if (save.pl.length < 20) save.pl.push({ t: m.t.slice(0, 300), f: m.f.slice(0, 20), r: m.r ? 1 : 0, a: +m.a || 0 });
-      }
-  {
-    const X = new Map();
-    for (const [k, v] of cleanX(save.plx).concat(cleanX(R.plx))) X.set(k, Math.max(v, X.get(k) || 0));
-    save.plx = [...X].slice(-60);
-    gone();
-  }
-  if (Array.isArray(R.stk) && ((cloud && (+R.stkT || 0) > (+save.stkT || 0)) || (!save.stk.length && !save.stkT))) {
-    save.stk = pairs(R.stk);
-    save.stkT = +R.stkT || 0;
-  }
-  if ((newer || !save.cafe) && R.cafe && typeof R.cafe === 'object')
-    save.cafe = { g: lim9(R.cafe.g, 4), c: lim9(R.cafe.c, 3), r: lim9(R.cafe.r, 3), p: lim9(R.cafe.p, 3) };
-  deco();
-}
 function mergeIn() {
   const R = guestSave;
   guestSave = null;
   if (!R) return;
-  const d = list(R.done, DAILY);
-  for (let i = 0; i < DAILY; i++) if (d[i]) save.done[i] = 1;
-  for (const [k, n, m] of [
-    ['st', DAILY, 3],
-    ['kd', KIDS.length, 1],
-    ['eat', NAMES.length, 9999],
-    ['fr', 9, 9999],
-    ['tl', 9, 1],
-  ]) {
-    const r = list(R[k], n);
-    save[k] = list(save[k], n).map((x, i) => Math.max(x, lim9(r[i], m)));
-  }
-  if (Array.isArray(R.dl)) save.dl = save.dl.concat(R.dl.filter(x => /^\d{4}-\d\d?-\d\d?$/.test(x)));
-  tidy();
-  save.spice = Math.max(save.spice, lim9(R.spice, 9));
-  save.wkn = Math.max(save.wkn | 0, lim9(R.wkn, 999));
-  save.lv = Math.max(save.lv | 0, lim9(R.lv, DAILY - 1));
-  save.kl = Math.max(save.kl | 0, lim9(R.kl, KIDS.length - 1));
-  save.school = Math.max(save.school | 0, lim9(R.school, 2));
-  save.lid = save.lid || lim9(R.lid, 1);
-  save.wear = ALL.map(i => save.wear[i] || lim9(R.wear?.[i], WEAR.length));
-  mergeNew(R, false);
-  if (!Object.keys(save.pos).length) save.pos = cleanPos(R.pos);
-  save.med = medals();
-  lift(R, save.spice);
+  mergeSave(R, {});
   log('прогресс перенесён', {});
   store(1);
   look();
@@ -8231,67 +8244,39 @@ hot?.ready ? hot.ready(boot) : boot(hot?.data);
     })();
     const docOf = n => db.doc(`data/users/${id}/grill${n ? n + 1 : ''}`);
     let ref = docOf(me.cur);
-    const absorb = R => {
-      if (school) leave();
-      const rr = +R.rs || 0,
-        rs = +save.rs || 0;
-      if (rr < rs) return;
-      if (rr > rs) {
-        $('dlg').close();
-        wipe(rr);
-        save.t = 0;
-      }
-      save.school = Math.max(save.school | 0, R.school | 0);
-      save.lid = save.lid || R.lid | 0;
-      const atHome = isHome(),
-        newer = (+R.t || 0) > (+save.t || 0);
-      const done = [];
-      for (let i = 0; i < DAILY; i++) if (save.done[i] || R.done?.[i]) done[i] = 1;
-      save.done = done;
-      save.fr = save.fr.map((n, i) => Math.max(n, +R.fr?.[i] || 0));
-      mergeNew(R, newer, true);
-      save.tl = ALL.map(i => (save.tl[i] || R.tl?.[i] ? 1 : 0));
-      for (const k of ['st', 'kd', 'eat']) save[k] = save[k].map((n, i) => Math.max(n, +R[k]?.[i] || 0));
-      if (Array.isArray(R.dl)) save.dl = save.dl.concat(R.dl);
-      tidy();
-      if (R.day && (R.day > save.day || (R.day === save.day && (!save.best || R.best < save.best)))) {
-        save.day = '' + R.day;
-        save.best = +R.best || 0;
-      }
-      if (newer) {
-        log('облако', { m: 'взят прогресс с другого устройства' });
-        save.hearts = Math.min(4, R.hearts | 0);
-        save.spice = Math.min(9, R.spice | 0);
-        if (R.sea === save.sea || !save.sea) save.mood = R.mood | 0;
-        if (Array.isArray(R.wear)) save.wear = ALL.map(i => +R.wear[i] || 0);
-        if (R.pos && typeof R.pos === 'object') save.pos = cleanPos(R.pos);
-        save.t = +R.t;
-        if (!hist.length && !busy && lv < DAILY && !$('dlg').open && (R.lv | 0) !== lv) start(Math.min(R.lv | 0, DAILY - 1));
-      }
-      if (R.gift > save.gift) save.gift = '' + R.gift;
-      if (R.hol > save.hol) save.hol = '' + R.hol;
-      save.wkn = Math.max(save.wkn | 0, R.wkn | 0);
-      if (
-        R.wk &&
-        Array.isArray(R.wk.t) &&
-        (!save.wk || R.wk.k > save.wk.k || (R.wk.k === save.wk.k && sum(R.wk.p || []) > sum(save.wk.p)))
-      )
-        save.wk = JSON.parse(JSON.stringify(R.wk));
-      if (Array.isArray(R.fam) && R.ft > me.ft) {
-        me.fam = famOk(R.fam);
-        me.ft = +R.ft;
-        keepWho();
+    // Имя и праздники семьи живут в списке игроков, поэтому берутся отдельно
+    const adopt = (r, newer) => {
+      if (r.fam && r.ft > me.ft) {
+        me.fam = r.fam;
+        me.ft = r.ft;
       }
       save.fam = me.fam;
       save.ft = me.ft;
-      if (R.nm && (newer || !me.list[me.cur].n)) {
-        me.list[me.cur] = { n: ('' + R.nm).slice(0, 14), a: Math.min(8, Math.max(0, R.av | 0)) };
-        save.nm = me.list[me.cur].n;
-        save.av = me.list[me.cur].a;
-        keepWho();
+      if (r.nm && (newer || !me.list[me.cur].n)) {
+        save.nm = r.nm;
+        save.av = r.av || 0;
+        me.list[me.cur] = { n: save.nm, a: save.av };
       }
-      save.med = medals();
-      lift(R, newer ? save.spice : 0);
+      keepWho();
+    };
+    const absorb = raw => {
+      if (school) leave();
+      const r = cleanSave(raw),
+        rs = r.rs || 0;
+      if (rs < save.rs) return;
+      if (rs > save.rs) {
+        $('dlg').close();
+        wipe(rs);
+        save.t = 0;
+      }
+      const atHome = isHome(),
+        newer = (r.t || 0) > save.t;
+      mergeSave(r, { cloud: true, newer });
+      adopt(r, newer);
+      if (newer) {
+        log('облако', { m: 'взят прогресс с другого устройства' });
+        if (!hist.length && !busy && lv < DAILY && !$('dlg').open && r.lv !== undefined && r.lv !== lv) start(r.lv);
+      }
       look();
       meters();
       if (atHome) home(true);
@@ -8346,10 +8331,7 @@ hot?.ready ? hot.ready(boot) : boot(hot?.data);
           setTimeout(() => cloudSave(), 4000);
           return;
         }
-        const v = JSON.parse(JSON.stringify(save));
-        v.done = Array.from({ length: DAILY }, (_, i) => (save.done[i] ? 1 : 0));
-        v.t = v.t || 0;
-        v.by = ME;
+        const v = { ...copy(save), by: ME };
         await to.set(v);
       } catch (e) {
         log('облако', { m: 'не сохранилось: ' + (e?.message || e) });

@@ -21,8 +21,7 @@ function anew() {
   );
 }
 function wipe(rs = Date.now()) {
-  const keep = { rs };
-  for (const k of ['mute', 'music', 'vib', 'voice', 'brief', 'kid', 'nm', 'av', 'fam', 'ft']) keep[k] = save[k];
+  const keep = { ...part(save, 'keep'), rs };
   land();
   run++;
   hist = [];

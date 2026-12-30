@@ -61,43 +61,7 @@ function cafe() {
   );
 }
 // ---------- Наклейки: 34 штуки на 50 детских уровней. stkT — когда меняли в последний раз, в облаке побеждает последняя правка
-const STK = [
-    'f_cat1',
-    'f1',
-    'd_balloons',
-    'f_bunny1',
-    'f13',
-    'f_capy1',
-    'd_cake',
-    'f24',
-    'f_panda1',
-    'f32',
-    'd_swing',
-    'f_puppy1',
-    'f11',
-    'f_hedgehog1',
-    'd_cart',
-    'f_owl1',
-    'f23',
-    'f_penguin1',
-    'd_pond',
-    'f_lamb1',
-    'f9',
-    'd_tree',
-    'f25',
-    'd_house',
-    'd_arch',
-    'bbq1',
-    'z_cat',
-    'bbq3',
-    'z_bunny',
-    'bbq2',
-    'z_panda',
-    'bbq4',
-    'z_lamb',
-    'z_puppy',
-  ],
-  stkN = () => Math.min(STK.length, Math.ceil((n1(save.kd) * 17) / 25));
+const stkN = () => Math.min(STK.length, Math.ceil((n1(save.kd) * 17) / 25));
 function stick() {
   const n = stkN(),
     L = save.stk;
