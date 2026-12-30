@@ -1,0 +1,2 @@
+const fs=require('fs'),R='../';const E=new Function(fs.readFileSync(R+'engine.js','utf8')+';return{clone,move,settle,won,solve}')();
+for(const f of['levels','kids']){const L=JSON.parse(fs.readFileSync(R+f+'.json'));let ok=0;L.forEach((x,i)=>{const s=E.clone(x.s||x),sol=E.solve(s,3000);if(!sol)return console.log('нет решения',f,i+1);for(const m of sol){E.move(s,...m);E.settle(s)}E.won(s)?ok++:console.log('не победа',f,i+1)});console.log(f,ok,'из',L.length)}
