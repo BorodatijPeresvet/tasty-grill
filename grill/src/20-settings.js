@@ -1,7 +1,7 @@
 // Настройки и выбор игрока
 const settings = () =>
   show(
-    `<h2>Настройки</h2>${[['mute', 'Звуки', !save.mute], ['music', 'Музыка', save.music && !save.mute], ...('vibrate' in navigator ? [['vib', 'Вибрация', save.vib]] : []), ...(window.speechSynthesis ? [['voice', 'Голос для малыша', save.voice && !save.mute]] : []), ['calm', 'Спокойный режим', save.calm], ['brief', 'Звёзды перед уровнем', save.brief]].map(([k, n, on]) => `<button class="tg${on ? ' on' : ''}" data-set="${k}" role="switch" aria-checked="${!!on}">${n}<b></b></button>`).join('')}<button class="tg" data-do="carry">Перенести прогресс<span>›</span></button><button class="tg" data-do="bgs">Фон<span>${MOOD[look.m || 0]} ›</span></button><div class="gb"><button class="lk" data-do="bug">Что-то не так?</button><button class="lk" data-do="anew">Начать заново</button></div><button data-do="x">Готово</button>`,
+    `<h2>Настройки</h2>${[['mute', 'Звуки', !save.mute], ['music', 'Музыка', save.music && !save.mute], ...('vibrate' in navigator ? [['vib', 'Вибрация', save.vib]] : []), ...(window.speechSynthesis ? [['voice', 'Голос для малыша', save.voice && !save.mute]] : []), ['calm', 'Спокойный режим', save.calm], ['brief', 'Звёзды перед уровнем', save.brief]].map(([k, n, on]) => `<button class="tg${on ? ' on' : ''}" data-set="${k}" role="switch" aria-checked="${!!on}">${n}<b></b></button>`).join('')}<button class="tg" data-do="how">Как играть<span>›</span></button><button class="tg" data-do="carry">Перенести прогресс<span>›</span></button><button class="tg" data-do="bgs">Фон<span>${MOOD[look.m || 0]} ›</span></button><div class="gb"><button class="lk" data-do="bug">Что-то не так?</button><button class="lk" data-do="anew">Начать заново</button></div><button data-do="x">Готово</button>`,
     'wide',
   );
 // Начать заново: только у текущего игрока. rs — когда сбросили, чтобы облако и другие устройства не вернули старое
@@ -31,6 +31,7 @@ function wipe(rs = Date.now()) {
   keepGame.k = '';
   try {
     localStorage.removeItem(GAME());
+    localStorage.removeItem(GAME() + '-2');
     localStorage.setItem(keyOf('tasty-grill'), JSON.stringify(keep));
   } catch (_) {}
   load();

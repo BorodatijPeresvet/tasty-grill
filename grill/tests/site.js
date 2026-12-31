@@ -39,6 +39,9 @@ const ok = (n, c, x = '') => {
   c.on('request', r => /^http/.test(r.url()) && out.add(new URL(r.url()).host));
   await p.goto(URL0, { timeout: 40000 });
   await p.evaluate(() => navigator.serviceWorker.ready);
+  // в праздник сначала открывается поздравление
+  await p.waitForTimeout(1200);
+  await p.evaluate(() => dlg.open && dlg.close());
   await p.click('[data-m=levels]');
   await p.click('#lv [data-go="8"]');
   await p.click('[data-ls=skip]');

@@ -47,3 +47,22 @@ function savedGame() {
     return d;
   } catch (_) {}
 }
+// Обычные и детские уровни — два отдельных места: начатая партия одного режима ждёт, пока играют в другой
+function setKid(k) {
+  if (!!save.kid === k) return;
+  const A = GAME(),
+    B = A + '-2';
+  keepGame.k = '';
+  keepGame();
+  try {
+    const a = localStorage.getItem(A),
+      b = localStorage.getItem(B);
+    a ? localStorage.setItem(B, a) : localStorage.removeItem(B);
+    b && isKid(JSON.parse(b).lv) === k ? localStorage.setItem(A, b) : localStorage.removeItem(A);
+  } catch (_) {}
+  log('режим', { kid: +k });
+  save.kid = +k;
+  keepGame.k = '';
+  duel = null;
+  boot();
+}

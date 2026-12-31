@@ -2,8 +2,8 @@
 // ---------- Жизнь в саду: друзья меняются местами и переговариваются, поздно вечером спят
 const TALK = ['Привет!', 'Как хорошо!', 'Чаю?', 'Ля-ля-ля', 'Обнимаю!', 'Красота!', 'Пойдём гулять?', 'Вкусно пахнет'];
 const live = () => {
-  const G = $('gs');
-  if (!G || garden.edit || document.hidden || !$('dlg').open) return;
+  const G = $('dlg').open ? $('gs') : isHome() && $('ys');
+  if (!G || garden.edit || document.hidden) return;
   const P = [...G.querySelectorAll('.gp')];
   if (!P.length) return;
   if (asleep()) {

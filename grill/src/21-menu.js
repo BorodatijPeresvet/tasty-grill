@@ -1,7 +1,9 @@
 // Главное меню и нажатия в окнах
 // ---------- Главное меню: открывается при запуске и кнопкой «Меню» во время игры, партия при этом не теряется
 const mb = (k, title, text) =>
-  `<button class="mb" data-m="${k}">${ICON[k] ? `<i class="si">${ICON[k]}</i>` : `<i style="background-image:var(--b_${k === 'how' ? 'hint' : k})"></i>`}<span><b>${title}</b><small>${text}</small></span></button>`;
+  `<button class="mb" data-m="${k}">${ICON[k] ? `<i class="si">${ICON[k]}</i>` : `<i style="background-image:var(--b_${k})"></i>`}<b>${title}</b>${text}</button>`;
+const GEAR =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.200 2h3.600l.5 2.700 1.900.8 2.300-1.500 2.500 2.500-1.500 2.300.8 1.900 2.700.5v3.600l-2.700.5-.8 1.900 1.500 2.300-2.500 2.500-2.300-1.500-1.900.8-.5 2.700h-3.600l-.5-2.700-1.900-.8-2.300 1.500L3 20.500l1.500-2.300-.8-1.900L1 15.800v-3.600l2.700-.5.8-1.900L3 7.500 5.500 5l2.300 1.500 1.900-.8Z" transform="translate(0 -1.500)" fill="#f58a6d" stroke="#a8443a" stroke-width="1.400" stroke-linejoin="round"/><circle cx="12" cy="12.500" r="3.300" fill="#fffaf0" stroke="#a8443a" stroke-width="1.400"/></svg>';
 ICON.today = ICON.day;
 ICON.album = ICON.tales;
 // Два окна-раздела: из них открываются остальные, и «Назад» возвращает сюда
@@ -29,13 +31,22 @@ function home(on) {
   const hd = holiday();
   document.body.classList.toggle('hol', !!hd);
   log('меню');
-  const n = save.done.slice(0, DAILY).filter(Boolean).length,
-    go = hist.length && !won(s);
+  const go = hist.length && !won(s),
+    kid = !!save.kid,
+    dot = (is, t) => (is ? `<u>${t}</u>` : ''),
+    fresh = newTale() || save.fresh.length || cafeN(points()) > (save.cfn | 0) || stkN() > (save.skn | 0),
+    mode2 = (k, m, i, t) =>
+      `<button data-m="${m}" class="${k === kid ? 'now' : ''}" aria-pressed="${k === kid}"><i style="background-image:var(--${PIC[i]}${k === kid ? 1 : 0})"></i>${t}</button>`;
+  $('menu').dataset.t = skyT();
   $('menu').innerHTML =
-    `<div><div class="sign" role="heading" aria-level="1">Вкусный гриль</div><div id="mc" aria-hidden="true">${seats.map(g => `<div class="cat${rank(g) > 1 ? ' dressed' : ''}${worn(g)}"><i style="background-image:var(--${PIC[g]}1)"></i><b class="rose" style="${ROSE[g]}"></b>${hat(g)}</div>`).join('')}</div><button id="who" data-hush data-m="who"><i style="background-image:var(--${PIC[me.list[me.cur].a]}1)"></i>${esc(nameOf(me.cur))}</button>
- <p${store.bad ? ' style="display:block!important;margin:4px 0;color:var(--red)"' : hd ? ' class="hp"' : ''}>${store.bad ? NOROOM : hd ? `${hd.h.replace('!', '')}${hd.b ? ', ' + esc(hd.t) : ''}!` : 'Собирайте по три одинаковых шампура и кормите гостей'}</p><button class="go" data-m="play">${go ? 'Продолжить' : 'Играть'}<small>${titleOf(won(s) ? onward() : lv)}</small></button>
- ${save.kid ? `<button id="ag" data-m="grown">К обычным уровням</button>` : go ? `<button id="ag" data-m="again">${lv === DAILY ? 'Уровень дня' : titleOf(lv)} с начала</button>` : ''}<div id="m2">${mb('levels', save.kid ? 'Детские' : 'Уровни', save.kid ? `${n1(save.kd)} из ${KIDS.length}` : `${n} из ${DAILY}`)}${mb('today', 'Сегодня', newMail() ? '<u>Письмо!</u>' : weekDone() > 2 && save.dl.includes(today()) ? 'Всё готово!' : `Задания: ${weekDone()} из 3`)}${mb('garden', 'Сад', hasGift() ? '<u>Подарок!</u>' : `${opened()} из ${DEC.length}`)}${mb('album', 'Альбом', newTale() || save.fresh.length || cafeN(points()) > (save.cfn | 0) || stkN() > (save.skn | 0) ? '<u>Новое!</u>' : 'Друзья, медали')}</div>
- <div id="mf"><button data-m="how">Как играть</button><button data-m="set">Настройки</button></div></div>`;
+    `<div><div id="mt"><button id="who" data-hush data-m="who"><i style="background-image:var(--${PIC[me.list[me.cur].a]}1)"></i><span>${esc(nameOf(me.cur))}</span></button><button id="cog" data-m="set" aria-label="Настройки">${GEAR}</button></div>
+ <div class="sign" role="heading" aria-level="1">Вкусный гриль</div>${store.bad ? `<p style="color:var(--red)">${NOROOM}</p>` : hd ? `<p class="hp">${hd.h.replace('!', '')}${hd.b ? ', ' + esc(hd.t) : ''}!</p>` : ''}
+ <div id="yd"><div id="ys">${plot(0, false, true)}</div></div>
+ <div id="mk">${mode2(false, 'grown', 0, 'Обычные')}${mode2(true, 'kids', 2, 'Для малышей')}</div>
+ <div id="pr"><button class="go" data-m="play">${go ? 'Продолжить' : 'Играть'}<small>${titleOf(won(s) ? onward() : lv)}</small></button>${go ? `<button id="ag" data-m="again" aria-label="${lv === DAILY ? 'Уровень дня' : titleOf(lv)} с начала"><i style="background-image:var(--b_again)"></i></button>` : ''}</div>
+ <div id="m2">${mb('levels', 'Уровни', '')}${mb('today', 'Сегодня', dot(newMail(), 'Письмо!'))}${mb('garden', 'Сад', dot(hasGift(), 'Подарок!'))}${mb('album', 'Альбом', dot(fresh, 'Новое!'))}</div></div>`;
+  paint($('ys'));
+  if (asleep()) live();
   $('menu').scrollTop = 0;
 }
 const how = () =>
@@ -49,7 +60,9 @@ const how = () =>
     'wide',
   );
 $('menu').onclick = e => {
-  const m = e.target.closest('button')?.dataset.m;
+  const b = e.target.closest('button'),
+    m = b?.dataset.m;
+  if (b?.dataset.pal) return petPal(b);
   if (!m) return;
   hub = '';
   if (m === 'album') return album();
@@ -57,21 +70,16 @@ $('menu').onclick = e => {
   if (m === 'play')
     return won(s) ? ask(onward()) : hist.length || lv >= DAILY ? (home(false), !busy && stuck(s) ? after(run) : 0) : ask(lv);
   if (m === 'again') return start(lv);
-  // после детских уровней «Играть» снова ведёт туда, где остановились в обычных
-  if (m === 'grown') {
-    save.kid = 0;
-    start(base());
-    return home(true);
-  }
+  if (m === 'grown' || m === 'kids') return setKid(m === 'kids');
   if (m === 'levels') {
     levels();
     return seek();
   }
-  if (m === 'how') return how();
   if (m === 'garden') return garden(false, 0);
   if (m === 'set') return settings();
   if (m === 'who') return players();
 };
+$('dlg').addEventListener('close', () => isHome() && !$('dlg').open && !$('ys')?.firstChild && home(true));
 $('pickLv').onclick = () => home(true);
 $('sm').onclick = () => busy || brief(true);
 $('hs').onclick = () => say(`До приправы: ${count(5 - save.hearts, 'сердечко', 'сердечка', 'сердечек')}`);
@@ -189,6 +197,7 @@ $('dlg').onclick = e => {
   if (d.do === 'feats') return feats();
   if (d.do === 'who') return players();
   if (d.do === 'set') return settings();
+  if (d.do === 'how') return how();
   if (d.do === 'anew') return anew();
   if (d.do === 'wipe') {
     $('dlg').close();

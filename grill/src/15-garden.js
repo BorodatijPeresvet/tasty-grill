@@ -59,14 +59,9 @@ const BIRD =
     '<svg viewBox="0 0 40 34" aria-hidden="true"><g stroke="#6b4a3a" stroke-width="1.500" stroke-linejoin="round"><path d="M4 20 13 17l3 7Z" fill="#7fa8c9"/><path d="M11 20Q12 8 24 7q9 0 9 9 0 13-13 13-9 0-9-9Z" fill="#9cc3df"/><path d="M19 28q10 0 13-9-9-3-13 9Z" fill="#fbe3c2"/><path d="M33 13l5 2-5 2Z" fill="#f5b04c"/><path d="M14 18q6-3 10 2-5 6-10-2Z" fill="#7fa8c9"/></g><circle cx="28" cy="13" r="1.600" fill="#3d2a22"/><path d="M20 29v4M24 29v4" stroke="#b9774a" stroke-width="1.500"/></svg>',
   FLY =
     '<svg viewBox="0 0 30 24" aria-hidden="true"><g stroke="#a8443a" stroke-width="1"><path class="fw" d="M15 12Q4-2 2 8t11 6q-9 3-5 7t7-8Z" fill="#ffc07a"/><path class="fw" d="M15 12Q26-2 28 8t-11 6q9 3 5 7t-7-8Z" fill="#ffc07a"/></g><path d="M15 7v11" stroke="#7a3a30" stroke-width="2" stroke-linecap="round"/></svg>';
-function garden(ed, pg) {
-  if (pg !== undefined) garden.page = pg;
-  garden.edit = ed === true;
-  const E = garden.edit,
-    p = points(),
-    n = opened(),
-    nx = DEC[n],
-    Q = n >= NEAR && garden.page ? 1 : 0,
+// Украшения и друзья одной картинкой. Q — вторая страница, E — перестановка, M — главное меню
+function plot(Q, E, M) {
+  const n = opened(),
     pals = ALL.filter(open),
     P = save.pos,
     at = (k, x, y) => (Array.isArray(P[k]) ? P[k] : [x, y]),
@@ -96,6 +91,12 @@ function garden(ed, pg) {
     if ((i >= NEAR ? 1 : 0) !== Q) continue;
     const w = SPOT[k][2],
       [x, y] = at(k, SPOT[k][0], SPOT[k][1]);
+    if (!on && M) {
+      // мебели ещё нет, поэтому друзья сидят прямо на полянке
+      const g = seat(k);
+      if (g) all.push([y, `<div class="gd lawn l_${k}" style="left:${x}%;bottom:${y}%;width:${w}%">${g}</div>`]);
+      continue;
+    }
     if (!on && (i !== n || E)) continue;
     const img = c => `<img alt="${c ? '' : DEC[i][2]}" draggable="false" data-d="${k}"${c ? ` class="${c}"` : ''}>`,
       sit = on ? seat(k) : '';
@@ -104,7 +105,23 @@ function garden(ed, pg) {
       `<div class="gd ${k}${on ? '' : ' soon'}" data-k="${k}" style="left:${x}%;bottom:${y}%;width:${w}%">${on && k === 'swing' ? img('sf') + `<div class="sw">${img('sb')}${sit}</div>` : img('') + sit}${on && k === 'fountain' ? '<b class="wt"><u></u><u></u><u></u><u></u><u></u><u></u></b>' : ''}${on && k === 'birdhouse' ? `<b class="bd">${BIRD}</b>` : ''}${on ? '' : `<b class="need">${STAR.replace('<svg', '<svg class="f"')}${DEC[i][1]}</b>`}</div>`,
     ]);
   }
-  all.sort((a, b) => b[0] - a[0]);
+  return all
+    .sort((a, b) => b[0] - a[0])
+    .map(x => x[1])
+    .join('');
+}
+// Картинки украшений берутся из стилей, чтобы не хранить их дважды
+const paint = el => el.querySelectorAll('img[data-d]').forEach(e => (e.src = pic('d_' + e.dataset.d)));
+function garden(ed, pg) {
+  if (pg !== undefined) garden.page = pg;
+  garden.edit = ed === true;
+  // пока открыт настоящий сад, сад в меню под ним не нужен
+  $('ys')?.replaceChildren();
+  const E = garden.edit,
+    p = points(),
+    n = opened(),
+    nx = DEC[n],
+    Q = n >= NEAR && garden.page ? 1 : 0;
   const life = E
     ? ''
     : look.m === 4 || look.m === 5 || evening() || weather() === 'rain'
@@ -136,13 +153,11 @@ function garden(ed, pg) {
             .map(([x, y], i) => `<u style="left:${Q ? 100 - x : x}%;top:${y}%;animation-delay:-${(i * 0.7) % 3}s"></u>`)
             .join('')}</b>`
         : ''
-    }${all.map(x => x[1]).join('')}${life}${E ? '' : drops()}${!E && !Q && holiday() ? `<b class="hb">${BALL}</b>${holiday().b ? `<b class="hc">${CAKE}</b>` : ''}` : ''}${hasGift() && !E && !Q ? `<button class="gf" data-do="gift" aria-label="Подарок">${GIFT}</button>` : ''}</div>
+    }${plot(Q, E)}${life}${E ? '' : drops()}${!E && !Q && holiday() ? `<b class="hb">${BALL}</b>${holiday().b ? `<b class="hc">${CAKE}</b>` : ''}` : ''}${hasGift() && !E && !Q ? `<button class="gf" data-do="gift" aria-label="Подарок">${GIFT}</button>` : ''}</div>
 <div id="gc">${E ? '' : skyPick()}<div class="card"><h2>${E ? 'Расставьте сад' : Q ? 'Наша полянка' : 'Наш сад'}</h2><p id="gt">${E ? 'Двигайте украшения и друзей пальцем' : hasGift() && !Q ? 'Вас ждёт подарок!' : nx ? `Звёзд: ${p}. До ${nx[3]} ещё ${nx[1] - p}` : `Звёзд: ${p}. Сад расцвёл полностью!`}</p><div class="gb">${E ? `<button data-do="reset">По порядку</button><button data-do="garden">Готово</button>` : `${n ? '<button data-do="edit">Расставить</button><button data-do="photo">Фото</button>' : ''}${n >= NEAR ? `<button data-pg="${Q ? 0 : 1}">${Q ? 'Сад' : 'Полянка'}</button>` : ''}<button data-do="x">Закрыть</button>`}</div></div></div>`,
     Q ? 'garden p2' : 'garden',
   );
-  $('gs')
-    .querySelectorAll('img')
-    .forEach(e => (e.src = pic('d_' + e.dataset.d)));
+  paint($('gs'));
   if (asleep()) live();
 }
 const pic = n =>
