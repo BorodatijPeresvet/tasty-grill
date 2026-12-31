@@ -20,7 +20,7 @@ function pals() {
 // Фон переехал из «Друзей» в настройки
 function bgs() {
   show(
-    `<h2>Фон</h2><div id="moods">${MOOD.map((m, i) => `<button data-mood="${i}" class="${(look.m || 0) === i ? 'now' : ''}"${i && i < 4 && !rank(i - 1) ? ' disabled' : ''}>${m}</button>`).join('')}</div><p><small>Первые три фона дарят кот, капибара и зайка</small></p><button data-do="set">Назад</button>`,
+    `<h2>Фон</h2><div id="moods">${MOOD.map((m, i) => `<button data-mood="${i}" class="${mood() === i ? 'now' : ''}"${(i && i < 4 && !rank(i - 1)) || (i > 6 && !sceneOpen(i)) ? ' disabled' : ''}>${m}</button>`).join('')}</div><p><small>Лепестки, закат и вечер дарят кот, капибара и зайка. Лес откроется с уровня 201, море с 226: в этих главах фон всегда свой</small></p><button data-do="set">Назад</button>`,
     'wide',
   );
 }
@@ -106,12 +106,14 @@ const CHAP = [
   'Вечер у огонька',
   'Большой праздник',
   'Мастера гриля',
+  'Лесная поляна',
+  'У моря',
 ];
 const levels = (k = save.kid) => {
   const from = k ? KID : 0,
     n = k ? KIDS.length : DAILY;
   show(
-    `<h2>Уровни</h2><div id="lk">${['Обычные', 'Для малышей'].map((x, i) => `<button data-lvk="${i}" class="${i === +k ? 'now' : ''}" aria-pressed="${i === +k}">${x}</button>`).join('')}</div><div id="md"><button data-md="${FEAST}">Пир горой</button><button data-md="${DUO}">Вдвоём</button><button data-md="-1">Накорми друга</button><button data-md="-2">Спокойный режим</button></div><div id="lv">${[...Array(n)].map((_, i) => `${!k && i % 25 === 0 ? `<h3>${CHAP[i / 25]}</h3>` : ''}<button data-go="${from + i}" class="${(k ? save.kd : save.done)[i] ? 'done' : ''}${from + i === lv || (!k && isKid(lv) && i === save.lv) ? ' now' : ''}${!k && fest(i) ? ' ft' : ''}">${i + 1}${!k && save.done[i] ? `<span class="st" role="img" aria-label="звёзд: ${save.st[i] || 1}">${stars(save.st[i] || 1)}</span>` : ''}</button>`).join('')}</div><p><small>${k ? 'С голосом. За уровни дарят наклейки' : 'Меньше ходов — больше звёзд. Можно выбрать любой'}</small></p><button data-do="x">Закрыть</button>`,
+    `<h2>Уровни</h2><div id="lk">${['Обычные', 'Для малышей'].map((x, i) => `<button data-lvk="${i}" class="${i === +k ? 'now' : ''}" aria-pressed="${i === +k}">${x}</button>`).join('')}</div><div id="md"><button data-md="${FEAST}">Пир горой</button><button data-md="${DUO}">Вдвоём</button><button data-md="-1">Накорми друга</button>${k ? '<button data-md="-3">Раскраска</button>' : '<button data-md="-2">Спокойный режим</button>'}</div><div id="lv">${[...Array(n)].map((_, i) => `${!k && i % 25 === 0 ? `<h3>${CHAP[i / 25]}</h3>` : ''}<button data-go="${from + i}" class="${(k ? save.kd : save.done)[i] ? 'done' : ''}${from + i === lv || (!k && isKid(lv) && i === save.lv) ? ' now' : ''}${!k && fest(i) ? ' ft' : ''}">${i + 1}${!k && save.done[i] ? `<span class="st" role="img" aria-label="звёзд: ${save.st[i] || 1}">${stars(save.st[i] || 1)}</span>` : ''}</button>`).join('')}</div><p><small>${k ? 'С голосом. За уровни дарят наклейки' : 'Меньше ходов — больше звёзд. Можно выбрать любой'}</small></p><button data-do="x">Закрыть</button>`,
     'wide',
   );
 };

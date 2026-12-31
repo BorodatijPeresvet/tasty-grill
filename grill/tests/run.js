@@ -12,7 +12,7 @@ const ROOT = path.resolve(__dirname, '../..'),
   only = process.argv.slice(2);
 // [имя, аргументы, сколько строк «ok» должно быть или какая строка обязана появиться]. S — папка проверки, DOCS — собранный сайт
 const LIST = [
-  ['all', [], /levels 200 из 200[\s\S]*kids 50 из 50/],
+  ['all', [], /levels 250 из 250[\s\S]*kids 50 из 50/],
   ['fields', [], 3],
   ['rev', [], 17],
   ['cloud', [], 6],
@@ -36,6 +36,8 @@ const LIST = [
   ['ten', ['10,11,12'], 5],
   ['cozy', [], 32],
   ['yard', [], 41],
+  ['paint', [], 32],
+  ['sea', [], 22],
   ['files', ['DOCS'], 12],
   ['upd', ['DOCS'], 3],
   ['pages', ['WWW'], 6],

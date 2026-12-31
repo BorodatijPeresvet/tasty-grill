@@ -44,6 +44,13 @@ const cleanDays = a =>
       .filter(x => Array.isArray(x) && typeof x[0] === 'string' && x[1] > 0)
       .map(x => [x[0].slice(0, 330), time(x[1])])
       .slice(-60),
+  // раскраска: у каждого листа список «точка и цвет»
+  cleanClr = a =>
+    PAGES.map((_, i) =>
+      arr(a?.[i])
+        .filter(f => Number.isInteger(f) && f >= 0 && f < SEED * WHITE)
+        .slice(0, 600),
+    ),
   cleanCafe = c => (c && typeof c === 'object' ? { g: lim9(c.g, 4), c: lim9(c.c, 3), r: lim9(c.r, 3), p: lim9(c.p, 3) } : null),
   cleanWk = w => {
     if (!w || typeof w.k !== 'string' || !Array.isArray(w.t) || w.t.length !== 3) return null;
@@ -135,6 +142,11 @@ const FIELDS = {
   stk: [[], cleanStk, lastStk, 'code'],
   stkT: [0, time, lastStk, 'code'],
   skn: [0, num(99), best, ''],
+  // раскраска: в код переноса не входит, чтобы ссылка осталась короткой
+  clr: [[], cleanClr, (a, b, how, r, o) => a.map((x, i) => (b[i]?.length && (!x.length || (r.clt || 0) > o.clt) ? b[i] : x)), ''],
+  clt: [0, time, best, ''],
+  clo: [0, num(1e6), (a, b) => a | b, ''],
+  clg: [0, num(1e6), (a, b) => a | b, ''],
   tl: [[], nums(9, 1), each, 'code'],
   ml: [[], nums(LET.length, 1), each, 'code'],
   mu: [0, num(LET.length), mine, ''],
@@ -153,7 +165,7 @@ const FIELDS = {
     '',
   ],
   // фон и сезон
-  mood: [0, num(6), (a, b, how, r, o) => (how.newer && (r.sea === o.sea || !o.sea) ? b : a), 'undo'],
+  mood: [0, num(8), (a, b, how, r, o) => (how.newer && (r.sea === o.sea || !o.sea) ? b : a), 'undo'],
   sea: ['', text(10), mine, ''],
   win: [0, num(9999), mine, ''],
   winOwn: [0, num(1), mine, ''],

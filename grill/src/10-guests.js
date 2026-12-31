@@ -58,6 +58,12 @@ const open = g => g < 3 || rank(g - 3) > 1,
     });
   };
 const RANK = ['Знакомый гость', 'Друг', 'Близкий друг', 'Лучший друг'];
+// Фоны леса и моря: в своей главе видны всегда, а выбрать их можно, когда глава открылась
+const SCENE = { 7: 200, 8: 225 },
+  sceneOf = n => (n >= 225 && n < 250 ? 8 : n >= 200 && n < 225 ? 7 : 0),
+  sceneOpen = i => save.lv >= SCENE[i] || !!save.done[SCENE[i] - 1],
+  mood = () =>
+    save.mood > 6 ? (sceneOpen(save.mood) ? save.mood : 0) : save.mood > 3 || (save.mood && rank(save.mood - 1)) ? save.mood : 0;
 function look() {
   deco();
   cats.forEach((c, i) => {
@@ -74,12 +80,12 @@ function look() {
     c.lastChild.style.cssText = `${HAT[g]};background-image:var(--h_${PIC[g]})`;
   });
   document.body.classList.toggle('hats', seats.some(wearOf));
-  const m = save.mood > 3 && save.mood < 7 ? save.mood : save.mood && rank(save.mood - 1) ? save.mood : 0;
+  const m = sceneOf(lv) || mood();
   if (look.m === m) return;
   look.m = m;
-  for (let i = 1; i < 7; i++) document.body.classList.toggle('m' + i, i === m);
+  for (let i = 1; i < 9; i++) document.body.classList.toggle('m' + i, i === m);
   $('fx').innerHTML = m
-    ? [...Array([0, 14, 7, 20, 26, 13, 8][m])]
+    ? [...Array([0, 14, 7, 20, 26, 13, 8, 14, 12][m])]
         .map((_, i) => {
           const x = (i * 37 + 11) % 100,
             y = (i * 53 + 17) % 88,
@@ -246,6 +252,8 @@ const sound = () => {
   $('mute').lastChild.textContent = save.mute ? 'Без звука' : 'Звук';
 };
 const ICON = {
+  paint:
+    '<svg viewBox="0 0 48 48"><g stroke="#a8443a" stroke-width="1.800" stroke-linejoin="round"><path d="M24 8C13 8 6 15 6 24s7 16 15 16c4 0 4-3 3-5-1-3 1-5 4-5h6c5 0 8-3 8-8 0-8-8-14-18-14Z" fill="#fdeedd"/><circle cx="15" cy="21" r="3.400" fill="#ee6a5f"/><circle cx="22" cy="14.500" r="3.400" fill="#fbd65f"/><circle cx="31" cy="15.500" r="3.400" fill="#9ed4f2"/><circle cx="15" cy="30" r="3.400" fill="#8fc97a"/></g></svg>',
   tales:
     '<svg viewBox="0 0 48 48"><g stroke="#a8443a" stroke-width="1.800" stroke-linejoin="round"><rect x="9" y="10" width="30" height="28" rx="4" fill="#f7b7a3"/><rect x="13" y="14" width="22" height="17" rx="2" fill="#fff3e2"/><path d="M14 30l7-8 5 5 3-3 5 6Z" fill="#8fd3b6"/><circle cx="29" cy="19" r="2.500" fill="#ffce5c"/></g></svg>',
   tasks:

@@ -23,7 +23,8 @@ function load() {
       if (q === 4) save.win = y;
     }
   } else if (save.mood > 3 && !save.winOwn) save.mood = 0;
-  if (save.done[save.lv] && !save.done[save.lv + 1] && save.lv === 49) save.lv = 50;
+  // Кто прошёл всё, что было раньше, стоит у начала новых глав
+  if (save.done[save.lv] && !save.done[save.lv + 1] && (save.lv === 49 || save.lv === 199)) save.lv++;
 }
 load();
 // Раньше уровней было 50, поэтому «день» и детские стояли с номера 50: переводим старые записи на новые места

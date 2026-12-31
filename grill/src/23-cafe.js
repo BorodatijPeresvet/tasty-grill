@@ -60,15 +60,15 @@ function cafe() {
     'wide',
   );
 }
-// ---------- Наклейки: 34 штуки на 50 детских уровней. stkT — когда меняли в последний раз, в облаке побеждает последняя правка
-const stkN = () => Math.min(STK.length, Math.ceil((n1(save.kd) * 17) / 25));
+// ---------- Наклейки: 46 штук на 50 детских уровней. stkT — когда меняли в последний раз, в облаке побеждает последняя правка
+const stkN = () => Math.min(STK.length, Math.ceil((n1(save.kd) * STK.length) / KIDS.length));
 function stick() {
   const n = stkN(),
     L = save.stk;
   save.skn = n;
   store();
   show(
-    `<h2>Наклейки</h2><div id="sb">${L.map(([k, x, y, z], i) => `<i data-st="${i}" style="left:${x}%;top:${y}%;width:${z}%;background-image:var(--${STK[k]})"></i>`).join('')}</div><div id="sk">${STK.map((k, i) => (i < n ? `<button data-sk="${i}" aria-label="Наклейка"><i style="background-image:var(--${k})"></i></button>` : i === n ? `<button disabled><small>ещё ${count(Math.floor((n * 25) / 17) + 1 - n1(save.kd), 'уровень', 'уровня', 'уровней')}</small></button>` : '')).join('')}</div><p><small>${n ? 'Коснитесь наклейки и двигайте её. Касание меняет размер, за край — убрать' : 'Наклейки дают за детские уровни'}</small></p>${L.length ? '<button data-do="skclr">Убрать все</button>' : ''}${bk()}`,
+    `<h2>Наклейки</h2><div id="sb">${L.map(([k, x, y, z], i) => `<i data-st="${i}" style="left:${x}%;top:${y}%;width:${z}%;background-image:var(--${STK[k]})"></i>`).join('')}</div><div id="sk">${STK.map((k, i) => (i < n ? `<button data-sk="${i}" aria-label="Наклейка"><i style="background-image:var(--${k})"></i></button>` : i === n ? `<button disabled><small>ещё ${count(Math.floor((n * KIDS.length) / STK.length) + 1 - n1(save.kd), 'уровень', 'уровня', 'уровней')}</small></button>` : '')).join('')}</div><p><small>${n ? 'Коснитесь наклейки и двигайте её. Касание меняет размер, за край — убрать' : 'Наклейки дают за детские уровни'}</small></p>${L.length ? '<button data-do="skclr">Убрать все</button>' : ''}${bk()}`,
     'wide',
   );
 }

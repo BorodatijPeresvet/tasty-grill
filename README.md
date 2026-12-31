@@ -6,7 +6,7 @@
 
 Каждая игра собирается в один файл `index.html` (у «Вкусного гриля» он в git не хранится). «Вкусный гриль»: `cd grill && node build.js ../fonts`.
 
-В `grill/`: `template.html` (каркас страницы), `src/` (вид и логика), `engine.js` (правила), `levels.json` (200 уровней), `alike.json` (похожие продукты, которые не ставятся вместе), `originals/` (листы из Gemini), `art/` (вырезанное из них).
+В `grill/`: `template.html` (каркас страницы), `src/` (вид и логика), `engine.js` (правила), `levels.json` (250 уровней), `alike.json` (похожие продукты, которые не ставятся вместе), `originals/` (листы из Gemini), `art/` (вырезанное из них).
 Вырезание: `cut.py` продукты, `cut2.py` гриль и фон, `cut3.py` гости, `cut4.py` кнопки, `cut5.py` таблички, `cut6.py` розочка. Нужны Pillow, numpy, scipy.
 `tests/` — проверки на Playwright. Все сразу: `npm ci && npm test`, одна: `node grill/tests/run.js school`, в другой день года: `GRILL_DATE=2027-07-05 npm test`. Нужны Python с Pillow и Chromium (`npx playwright install chromium`). На GitHub они запускаются сами при каждом изменении в `main` (`.github/workflows/check.yml`): сначала игра в четыре времени года, потом выкладка `docs/` на сайт, потом проверка живого сайта. Если проверка игры не прошла, сайт остаётся прежним (нужно: Settings → Pages → Source: GitHub Actions).
 
@@ -50,6 +50,7 @@
 - `src/25-duel.js` — Вызов другу
 - `src/25-feed.js` — «Накорми друга»
 - `src/25-life.js` — Жизнь в саду, подаренный гриль
+- `src/25-paint.js` — Раскраска. Новый лист: `python3 cutc.py НОМЕР картинка`, строка в конец `PAGES` (`02-data.js`) и имя `c_НОМЕР` в `build.js`
 - `src/26-start.js` — Запуск
 - `src/27-cloud.js` — Сохранение в аккаунт
 - `style.css` — весь вид

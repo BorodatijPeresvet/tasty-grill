@@ -17,7 +17,7 @@ function album() {
   const T = (k, n, x, p) => row(k, n, x, p),
     c = cafeN(points());
   show(
-    `<h2>Альбом</h2><div id="al">${T('pals', 'Друзья', `${save.fr.filter((_, g) => rank(g)).length} из ${WHO.length}`)}${T('wear', 'Наряды', `${owned()} из ${WEAR.length}`, 'w_' + WEAR[0][1])}${T('tales', 'Истории', newTale() ? '<u>Новая!</u>' : `${n1(save.tl)} из ${TALE.length}`)}${T('mail', 'Письма', newMail() ? '<u>Новое!</u>' : `${n1(save.ml) + save.pl.length}`, 'l_shut')}${T('cafe', 'Моё кафе', c > (save.cfn | 0) ? '<u>Новое!</u>' : `${c} из ${CAFEALL}`, 'grill1')}${T('stick', 'Наклейки', stkN() > (save.skn | 0) ? '<u>Новая!</u>' : `${stkN()} из ${STK.length}`, 'f_bunny1')}${T('book', 'Рецепты', `${n1(save.eat)} из ${DISH.length}`)}${T('feats', 'Медали', save.fresh.length ? `<u>Новое: ${save.fresh.length}</u>` : `${sum(medals())} из ${ALLMED}`)}</div><button data-do="x">Закрыть</button>`,
+    `<h2>Альбом</h2><div id="al">${T('pals', 'Друзья', `${save.fr.filter((_, g) => rank(g)).length} из ${WHO.length}`)}${T('wear', 'Наряды', `${owned()} из ${WEAR.length}`, 'w_' + WEAR[0][1])}${T('tales', 'Истории', newTale() ? '<u>Новая!</u>' : `${n1(save.tl)} из ${TALE.length}`)}${T('mail', 'Письма', newMail() ? '<u>Новое!</u>' : `${n1(save.ml) + save.pl.length}`, 'l_shut')}${T('cafe', 'Моё кафе', c > (save.cfn | 0) ? '<u>Новое!</u>' : `${c} из ${CAFEALL}`, 'grill1')}${T('stick', 'Наклейки', stkN() > (save.skn | 0) ? '<u>Новая!</u>' : `${stkN()} из ${STK.length}`, 'f_bunny1')}${T('paint', 'Раскраска', newPage() ? '<u>Новая!</u>' : `${PAGES.filter((_, i) => pageOpen(i)).length} из ${PAGES.length}`)}${T('book', 'Рецепты', `${n1(save.eat)} из ${DISH.length}`)}${T('feats', 'Медали', save.fresh.length ? `<u>Новое: ${save.fresh.length}</u>` : `${sum(medals())} из ${ALLMED}`)}</div><button data-do="x">Закрыть</button>`,
     'wide',
   );
 }
@@ -34,7 +34,7 @@ function home(on) {
   const go = hist.length && !won(s),
     kid = !!save.kid,
     dot = (is, t) => (is ? `<u>${t}</u>` : ''),
-    fresh = newTale() || save.fresh.length || cafeN(points()) > (save.cfn | 0) || stkN() > (save.skn | 0),
+    fresh = newTale() || save.fresh.length || cafeN(points()) > (save.cfn | 0) || stkN() > (save.skn | 0) || newPage(),
     mode2 = (k, m, i, t) =>
       `<button data-m="${m}" class="${k === kid ? 'now' : ''}" aria-pressed="${k === kid}"><i style="background-image:var(--${PIC[i]}${k === kid ? 1 : 0})"></i>${t}</button>`;
   $('menu').dataset.t = skyT();
@@ -94,6 +94,11 @@ $('dlg').onclick = e => {
   }
   if (d.do === 'pals') return pals();
   if (d.do === 'album') return album();
+  if (d.do === 'paint') return coloring();
+  if (d.pt !== undefined && d.tale === undefined) return paintPage(+d.pt);
+  if (d.ink !== undefined) return ink(+d.ink);
+  if (d.do === 'pundo') return paintUndo();
+  if (d.do === 'pdone') return paintDone();
   if (d.do === 'cafe') return cafe();
   if (d.cf) {
     save.cafe = { ...save.cafe, [d.cf[0]]: +d.cf[1] };
@@ -141,6 +146,7 @@ $('dlg').onclick = e => {
   if (d.do === 'mmerge') return mergeIn();
   if (d.md === '-1') return feed(1);
   if (d.md === '-2') return calmInfo();
+  if (d.md === '-3') return ((hub = ''), coloring());
   if (d.md) return modeInfo(+d.md);
   if (d.fd2) return performance.now() - (feedEnd.skip || -1e3) < 80 ? 0 : feedTap(q);
   if (d.do === 'fdsay') return tell(`Хочу ${ACC[FD.k - 1]}!`);
