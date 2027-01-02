@@ -260,9 +260,12 @@ async function photo() {
     x.drawImage(B, (W - B.width * k) / 2, H - B.height * k, B.width * k, B.height * k);
     x.restore();
     await skyOn(x, W, H, 0);
-    for (const e of gs.querySelectorAll(
-      '.gd:not(.soon) img:not(.sb),.gp i:nth-child(2),.gp .rose,.gp .hat,.gp .wr,.gp em,.hb i,.hc i',
-    )) {
+    // порядок как на экране: мебель, перед ней друзья, сверху шарики и торт
+    const near = e => (e.closest('.gp') ? 1 : e.closest('.hb,.hc') ? 2 : 0),
+      parts = [
+        ...gs.querySelectorAll('.gd:not(.soon) img:not(.sb),.gp i:nth-child(2),.gp .rose,.gp .hat,.gp .wr,.gp em,.hb i,.hc i'),
+      ];
+    for (const e of parts.sort((p, q) => near(p) - near(q))) {
       const st = getComputedStyle(e);
       if (st.display === 'none') continue;
       const r = e.getBoundingClientRect(),
